@@ -207,6 +207,28 @@ for file in "${header_files[@]}"; do
 	fi
 done
 
+print_section '⏺ Comment Periods'
+# Each ordinary # comment after the header of a script or config file (whose description is written in sentences) ends
+# without a period, like each ordinary // comment, which SwiftLint checks
+integer has_comment_period=0
+for file in "${header_files[@]}"; do
+	file_lines=("${(@f)"$(<"${file}")"}")
+	# Starts at the 1st line that is not a comment, which ends the header
+	for ((line_number = ${file_lines[(i)^\#*]}; line_number <= ${#file_lines}; line_number++)); do
+		if [[
+			"${file_lines[line_number]}" == [[:space:]]#\#\ *[^.]. && "${file_lines[line_number]}" != *etc.
+			&& "${file_lines[line_number + 1]-}" != [[:space:]]#\#*
+		]]; then
+			print -r -- "${file}:${line_number}: ${file_lines[line_number]}"
+			has_comment_period=1
+		fi
+	done
+done
+if ((has_comment_period)); then
+	print_error 'Omit the period from the end of each ordinary # comment'
+	((exit_status |= 1))
+fi
+
 print_section '⚙️ Workflow Conditions & References'
 # GitHub Actions evaluates each if condition as an expression, so only one that starts with !, which YAML reads as a
 # tag, needs ${{…}}
