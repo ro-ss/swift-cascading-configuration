@@ -368,7 +368,7 @@ extension CascadingProvider: ConfigProvider {
 		return try await withTargetsWatchingValue(
 			targets: .init(targets),
 			updateSequences: &updateSequences,
-			type: type,
+			configType: type,
 		) { targetUpdateSequences in
 			try await updatesHandler(
 				.init(
@@ -493,82 +493,5 @@ extension CascadingProvider {
 				}
 			}
 		return components.count == count ? components : nil
-	}
-}
-
-// MARK: - Watching
-
-/// Watches the value of every target, then runs the body with the collected
-/// update sequences.
-///
-/// Each target's watch must stay open while the body runs, so the watches are
-/// nested recursively: the 1st target's handler watches the remaining targets.
-/// - Parameters:
-///   - targets: The targets (each an upstream provider & the key to watch on
-///     it) that are not yet watched, in precedence order.
-///   - updateSequences: The update sequences collected so far, in precedence
-///     order.
-///   - type: The expected type of the configuration value.
-///   - body: A closure that receives the update sequences of all targets.
-/// - Returns: The value returned by the body closure.
-/// - Throws: Any error thrown by an upstream provider or the body closure.
-@available(Configuration 1.0, *)
-private func withTargetsWatchingValue<Return: ~Copyable>(
-	targets: ArraySlice<(provider: any ConfigProvider, key: AbsoluteConfigKey)>,
-	updateSequences: inout [any AsyncSequence<Result<LookupResult, any Error>, Never> & Sendable],
-	type: ConfigType,
-	body: (
-		_ updateSequences: [any AsyncSequence<Result<LookupResult, any Error>, Never> & Sendable],
-	) async throws -> Return,
-) async throws -> Return {
-	if let target = targets.first {
-		try await target.provider.watchValue(forKey: target.key, type: type) { updates in
-			updateSequences.append(updates)
-			return try await withTargetsWatchingValue(
-				targets: targets.dropFirst(),
-				updateSequences: &updateSequences,
-				type: type,
-				body: body,
-			)
-		}
-	} else {
-		// Recursion termination: once every update sequence is collected, execute
-		// the body
-		try await body(updateSequences)
-	}
-}
-
-/// Watches the snapshot of every provider, then runs the body with the
-/// collected update sequences.
-///
-/// Each provider's watch must stay open while the body runs, so the watches are
-/// nested recursively: the 1st provider's handler watches the remaining
-/// providers.
-/// - Parameters:
-///   - providers: The providers that are not yet watched, in precedence order.
-///   - updateSequences: The update sequences collected so far, in precedence
-///     order.
-///   - body: A closure that receives the update sequences of all providers.
-/// - Returns: The value returned by the body closure.
-/// - Throws: Any error thrown by an upstream provider or the body closure.
-@available(Configuration 1.0, *)
-private func withProvidersWatchingSnapshot<Return: ~Copyable>(
-	providers: ArraySlice<any ConfigProvider>,
-	updateSequences: inout [any AsyncSequence<any ConfigSnapshot, Never> & Sendable],
-	body: (_ updateSequences: [any AsyncSequence<any ConfigSnapshot, Never> & Sendable]) async throws -> Return,
-) async throws -> Return {
-	if let provider = providers.first {
-		try await provider.watchSnapshot { updates in
-			updateSequences.append(updates)
-			return try await withProvidersWatchingSnapshot(
-				providers: providers.dropFirst(),
-				updateSequences: &updateSequences,
-				body: body,
-			)
-		}
-	} else {
-		// Recursion termination: once every update sequence is collected, execute
-		// the body
-		try await body(updateSequences)
 	}
 }

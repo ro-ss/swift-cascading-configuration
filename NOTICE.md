@@ -13,6 +13,7 @@ Configuration](https://github.com/apple/swift-configuration):
 - `Sources/CascadingConfiguration/Vendored/AsyncCombineLatestManySequence.swift`
 - `Sources/CascadingConfiguration/Vendored/CombineLatestManyStateMachine.swift`
 - `Sources/CascadingConfiguration/Vendored/CombineLatestManyStorage.swift`
+- `Sources/CascadingConfiguration/Vendored/MultiProviderWatching.swift`
 - `Tests/CascadingConfigurationTests/Vendored/TestFuture.swift`
 
 Swift Configuration copied the 1st 3 files from [Swift Async
