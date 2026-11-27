@@ -11,6 +11,10 @@
 
 . "${0:A:h}/_setup-script"
 
+if ((${#})); then
+	print_error 'Usage: setup-workflow-repo'
+fi
+
 # shellcheck disable=SC2066
 for branch in\
 	"${(f)"$(git for-each-ref refs/remotes/origin --format='%(if)%(symref)%(then)%(else)%(refname:strip=3)%(end)')":#}"

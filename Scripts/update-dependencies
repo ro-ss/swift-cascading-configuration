@@ -13,6 +13,10 @@
 
 print_notice '⬆️​ Updating dependencies for' "${@}"
 
+if ((${#})); then
+	print_error 'Usage: update-dependencies'
+fi
+
 print_section '🍺 Homebrew'
 SCC_DO_NOT_PRINT_NOTICE='' Scripts/bootstrap
 

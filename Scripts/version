@@ -11,6 +11,10 @@
 
 . "${0:A:h}/_setup-script"
 
+if ((${#})); then
+	print_error 'Usage: version'
+fi
+
 branch="${"$(git rev-parse --abbrev-ref HEAD)":/main}"
 if [[ "${branch}" = HEAD ]]; then
 	if ! git show-ref --verify --quiet refs/heads/main || git merge-base --is-ancestor HEAD main; then
