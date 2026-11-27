@@ -10,6 +10,7 @@ message: Prefer '&' to 'and' (except in 'and/or' & after a comma that separates 
 level: error
 nonword: true
 tokens:
-- (?<!,\s)(?<=[\s(])and\b(?![/-])
+# Each 'and' of 'if and only if', which scc.Iff reports, is skipped
+- (?<!,\s)(?<=[\s(])and\b(?![/-]|\sonly\sif\b)
 # A qualifier that follows a comma (e.g., ', and only if') never starts a distinct clause
 - ',\sand\sonly\s(?:after|before|down|if|once|up|when)\b'
