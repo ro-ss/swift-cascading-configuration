@@ -50,6 +50,10 @@ jobs:
       env:
         TITLE: ${{inputs.title}}
       run: |
+        if [[ -z "${TITLE}" ]]; then
+          printf $'::error::Title is empty\n' >&2
+          exit 9
+        fi
         if ((${#TITLE} > 64)); then
           printf $'::error::Title %s contains more than 64 characters\n' "${(q+)TITLE}" >&2
           exit 2
