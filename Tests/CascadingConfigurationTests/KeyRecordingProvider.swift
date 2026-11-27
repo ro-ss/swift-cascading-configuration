@@ -18,7 +18,7 @@ final class KeyRecordingProvider {
 
 	/// The keys looked up so far, in dot notation, in lookup order.
 	var keys: [String] {
-		recordedKeys.withLock { recordedKeys in recordedKeys.map { $0.components.joined(separator: ".") } }
+		recordedKeys.withLock { $0.map { $0.components.joined(separator: ".") } }
 	}
 
 	/// The contexts of the keys looked up so far, in lookup order.

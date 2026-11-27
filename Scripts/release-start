@@ -30,17 +30,17 @@ fi
 readonly version="${1}"
 readonly title="${2}"
 
-export SCC_VERSION="${version}"
-print_notice '🚀 Starting release for' "${@}"
-unset SCC_VERSION
+SCC_VERSION="${version}" print_notice '🚀 Starting release for' "${@}"
 printf $'\n'
+
+ensure_command_available gh
 
 readonly number='(0|[1-9][[:digit:]]*)'
 if [[ ! "${version}" =~ "^${number}\.${number}\.${number}(-(alpha|beta|rc)\.${number})?$" ]]; then
 	print_error '%s is not a valid version' "${version}"
 fi
 
-if (("${#title}" > 64)); then
+if ((${#title} > 64)); then
 	print_error 'Title %s contains more than 64 characters' "${(q+)title}" || exit 2
 fi
 

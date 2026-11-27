@@ -163,16 +163,15 @@ struct CascadingProviderTests {
 
 	@available(Configuration 1.0, *)
 	@Test(arguments: [ConfigContextValue.string("0"), -1])
-	func `cascade scope floor ignored unless nonnegative integer`(cascadeScopeFloor: ConfigContextValue) throws {
+	func `cascade scope floor ignored unless nonnegative integer`(floor: ConfigContextValue) throws {
 		// The entry would let the cascade reach "setting" if it were not ignored
-		let provider = CascadingProvider(
-			providers: [.init(InMemoryProvider(values: ["setting": "general"]), cascadeScopeFloor: 1)],
+		let recorder = KeyRecordingProvider()
+		_ = try CascadingProvider(providers: [.init(recorder, cascadeScopeFloor: 1)]).value(
+			forKey: .init(["a", "setting"], context: ["cascadingConfiguration.cascadeScopeFloor": floor]),
+			type: .string,
 		)
-		let key = AbsoluteConfigKey(
-			["a", "setting"],
-			context: ["cascadingConfiguration.cascadeScopeFloor": cascadeScopeFloor],
-		)
-		#expect(try provider.value(forKey: key, type: .string).value == nil)
+		#expect(recorder.keys == ["a.setting"])
+		#expect(recorder.contexts == [[:]])
 	}
 
 	@available(Configuration 1.0, *)
@@ -203,6 +202,27 @@ struct CascadingProviderTests {
 		)
 		#expect(config.string(forKey: "a.setting") == "general")
 		#expect(config.string(forKey: .init("a.setting", context: .cascadeScopeFloor(1))) == nil)
+	}
+
+	@available(Configuration 1.0, *)
+	@Test(
+		arguments: [
+			// The merged context holds the component of index 1 of the reader's base
+			// scope beyond the count of the key's base scope
+			(["org", "tool"], ["git"], ["git.x.pager", "git.pager"]),
+			(["org"], [], ["x.pager", "pager"]),
+		],
+	)
+	func `base scope context of key overrides that of scoped reader`(
+		readerBaseScope: [String],
+		keyBaseScope: [String],
+		expected: [String],
+	) {
+		let recorder = KeyRecordingProvider()
+		_ = ConfigReader(provider: CascadingProvider(providers: [.init(recorder, baseScope: ["tool"])]))
+			.scoped(to: .init("x", context: .baseScope(readerBaseScope)))
+			.string(forKey: .init("pager", context: .baseScope(keyBaseScope)))
+		#expect(recorder.keys == expected)
 	}
 
 	@available(Configuration 1.0, *)
@@ -384,6 +404,25 @@ struct CascadingProviderTests {
 	}
 
 	@available(Configuration 1.0, *)
+	@Test(.timeLimit(.minutes(1)))
+	func `canceling watch snapshot ends updates`() async throws {
+		let upstream = MutableInMemoryProvider(initialValues: [:])
+		let future = TestFuture<Void>(name: "future")
+		let task = Task {
+			try await CascadingProvider(providers: [.init(upstream), .init(upstream)]).watchSnapshot { updates in
+				var iterator = updates.makeAsyncIterator()
+				_ = try await iterator.next()
+				future.fulfill(())
+				// Ends iff canceling the task ends the updates
+				while try await iterator.next() != nil {}
+			}
+		}
+		await future.value
+		task.cancel()
+		try await task.value
+	}
+
+	@available(Configuration 1.0, *)
 	@Test
 	func `snapshot ignores later upstream changes`() throws {
 		let upstream = MutableInMemoryProvider(initialValues: ["setting": "old"])
@@ -418,7 +457,7 @@ struct CascadingProviderTests {
 	}
 
 	@available(Configuration 1.0, *)
-	@Test
+	@Test(.timeLimit(.minutes(1)))
 	func compat() async throws {
 		let upstream = InMemoryProvider(
 			name: "test",
@@ -535,6 +574,7 @@ struct CascadingProviderTests {
 			type: .string,
 		)
 		#expect(recorder.keys == ["tool.install.limit", "tool.limit"])
+		#expect(recorder.contexts == [[:], [:]])
 	}
 
 	@available(Configuration 1.0, *)
@@ -543,18 +583,12 @@ struct CascadingProviderTests {
 			// The base scope claims 2 components, but has only 1
 			[
 				"cascadingConfiguration.baseScope.count": ConfigContextValue.int(2),
-				"cascadingConfiguration.baseScope.0": .string("git"),
+				"cascadingConfiguration.baseScope.0": "git",
 			],
 			// The base scope claims more components than any context can hold
 			["cascadingConfiguration.baseScope.count": .int(.max)],
 			// The base scope claims a negative number of components
 			["cascadingConfiguration.baseScope.count": -1],
-			// The base scope claims 1 component, but has 2
-			[
-				"cascadingConfiguration.baseScope.count": 1,
-				"cascadingConfiguration.baseScope.0": "git",
-				"cascadingConfiguration.baseScope.1": "org",
-			],
 			// A component of the base scope is not a string
 			["cascadingConfiguration.baseScope.count": 1, "cascadingConfiguration.baseScope.0": 1],
 			// The base scope has a component, but no count
@@ -575,5 +609,6 @@ struct CascadingProviderTests {
 		let provider = CascadingProvider(providers: [.init(recorder, baseScope: ["tool"])])
 		_ = try provider.value(forKey: .init(["pager"], context: context), type: .string)
 		#expect(recorder.keys == ["tool.pager"])
+		#expect(recorder.contexts == [[:]])
 	}
 }

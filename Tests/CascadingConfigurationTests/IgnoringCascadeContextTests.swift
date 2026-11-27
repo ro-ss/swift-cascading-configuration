@@ -40,4 +40,29 @@ struct IgnoringCascadeContextTests {
 		)
 		#expect(try ignoring.value(forKey: cascadeAndOtherContextKey, type: .string).value?.content == "qux")
 	}
+
+	@available(Configuration 1.0, *)
+	@Test(.timeLimit(.minutes(1)))
+	func `ignoring cascade context applies to every kind of lookup`() async throws {
+		let ignoring = InMemoryProvider(values: [.init(["foo"]): "bar"]).ignoringCascadeContext()
+		let key = AbsoluteConfigKey(["foo"], context: .baseScope(["tool"]).cascadeScopeFloor(1))
+		#expect(try await ignoring.fetchValue(forKey: key, type: .string).value?.content == "bar")
+		#expect(try ignoring.snapshot().value(forKey: key, type: .string).value?.content == "bar")
+		let watchedResult = try await Task {
+			try await ignoring.watchValue(forKey: key, type: .string) { updates in
+				var iterator = updates.makeAsyncIterator()
+				return try await iterator.next()?.get().value?.content
+			}
+		}
+		.value
+		#expect(watchedResult == "bar")
+		let watchedSnapshotResult = try await Task {
+			try await ignoring.watchSnapshot { updates in
+				var iterator = updates.makeAsyncIterator()
+				return try await iterator.next()?.value(forKey: key, type: .string).value?.content
+			}
+		}
+		.value
+		#expect(watchedSnapshotResult == "bar")
+	}
 }

@@ -23,6 +23,9 @@ print_notice '🧹 Formatting' "${@}"
 zmodload zsh/zutil
 zparseopts -D -F -A received_flag L
 readonly -A received_flag
+if ((${#})); then
+	print_error 'Usage: format [-L]'
+fi
 
 ensure_command_available markdownlint-cli2 swiftformat swiftlint
 
@@ -63,7 +66,7 @@ exit_if_modified
 
 if ! [[ -v 'received_flag[-L]' ]]; then
 	print_section '📏 Layout'
-	Scripts/layout -f
+	Scripts/layout -f || print_error 'Rewrapped files; review the modifications, then rerun Scripts/format'
 fi
 
 print_section '〽️ Markdown'
@@ -73,7 +76,7 @@ exit_if_modified
 print_section '🚷 Non-Executables'
 # shellcheck disable=SC1036,SC2206
 readonly -a non_executables=(${^${(M)files:#Scripts/*}}(N^f+111))
-if (("${#non_executables[@]}")); then
+if ((${#non_executables[@]})); then
 	chmod -vv a+x "${non_executables[@]}"
-	exit 1
+	print_error 'Made scripts executable; review the modifications, then rerun Scripts/format'
 fi

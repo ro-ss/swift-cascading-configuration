@@ -23,8 +23,11 @@
 zmodload zsh/zutil
 zparseopts -D -F -A received_flag f
 readonly -A received_flag
+if ((${#})); then
+	print_error 'Usage: layout [-f]'
+fi
 
-export LC_CTYPE=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
 
 readonly separator=$'\x1f'
 readonly space=$'\x1e'
@@ -35,7 +38,7 @@ readonly inline_start_regex='[\`<]'
 readonly backtick_run_regex='`+'
 readonly html_tag_regex=$'^(<!--([^-]|-[^-])*-->|</?[A-Za-z][-A-Za-z0-9]*'\
 $'( +[A-Za-z_:][-A-Za-z0-9_.:]*( *= *("[^"]*"|\'[^\']*\'|[^ "\'=<>`]+))?)* */?>)'
-readonly start_danger_regex='^([-*+]|=+|[0-9]+[.)])$|^[>#]'
+readonly start_danger_regex='^(-+|=+|[*+]|[*_]{3,}|[0-9]+[.)])$|^([>#]|```|~~~)'
 readonly markdown_list_regex='^ *(([-*+]|[0-9]+[.)]) +)+'
 readonly markdown_special_regex='^(```|[|#<>]|http|\[[^]]+\]:|[-*_=][-*_= ]*$)'
 readonly link_url_start_regex='\]\( *$'

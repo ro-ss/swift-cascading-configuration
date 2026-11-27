@@ -46,9 +46,15 @@ custom_rules:
     message: Omit the period from the end of an ordinary (`//`) comment
   doc_comment_period:
     name: DocC Comment Period
-    regex: ///(?![ \t]*(?:https?://|[-*+] |```))[^\n]*[^.:!?\s\n]$(?!\n[ \t]*///)
+    # Exempts a list item, but not a callout (e.g., `- Returns:`) or a parameter item (e.g., `- name:`)
+    regex: '///(?![ \t]*(?:https?://|[-*+] (?![A-Za-z]\w*(?: [^\s:]+)?: )|```))[^\n]*[^.:!?\s\n]$(?!\n[ \t]*///)'
     match_kinds: [doccomment, doccomment.field, comment.url]
     message: End each sentence of a DocC (`///`) comment with a period
+  one_line_closure_shorthand_arguments:
+    name: 1-Line Closure Shorthand Arguments
+    regex: \{ *[a-z][A-Za-z0-9_]*( *, *[a-z][A-Za-z0-9_]*)* in [^{}\n]*(\{[^{}\n]*\}[^{}\n]*)*\}
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: Use shorthand argument names (e.g., `$0`) in a 1-line closure
   unjoined_prefix:
     name: Unjoined Prefix
     # Matches every kind, because Vale does not read code (e.g., a raw identifier test name)

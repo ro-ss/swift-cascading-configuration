@@ -26,6 +26,9 @@ print_notice '🗑​ Cleaning' "${@}"
 zmodload zsh/zutil
 zparseopts -D -F -A received_flag D P r x
 readonly -A received_flag
+if ((${#})); then
+	print_error 'Usage: clean [-D] [-P] [-r] [-x]'
+fi
 
 if ! [[ -v 'received_flag[-P]' ]]; then
 	swift package "${${received_flag[-D]+clean}:-reset}"
@@ -36,7 +39,7 @@ fi
 if [[ -v 'received_flag[-x]' ]]; then
 	# shellcheck disable=SC1036
 	readonly -a generated_folders=(.swiftpm(N/) .index-build(N/))
-	if (("${#generated_folders}")); then
+	if ((${#generated_folders})); then
 		trash "${generated_folders[@]}"
 	fi
 fi

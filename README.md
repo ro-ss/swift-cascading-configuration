@@ -92,7 +92,8 @@ A cascade scope floor is the minimum number of scopes, not counting the
 components of its base scope, that a key tried by the cascade keeps: `0` (the
 default) cascades until no scopes remain, while `.noCascading` turns cascading
 off. Each upstream provider has its own floors (e.g.,
-`.init(env, cascadeScopeFloor: 1, baseScopeCascadeScopeFloor: 0)`), which a key
+`.init(file, cascadeScopeFloor: 1)`, or
+`.init(env, baseScope: ["tool"], baseScopeCascadeScopeFloor: 0)`), which a key
 overrides via its context:
 
 ```swift

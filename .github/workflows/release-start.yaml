@@ -50,7 +50,7 @@ jobs:
       env:
         TITLE: ${{inputs.title}}
       run: |
-        if (("${#TITLE}" > 64)); then
+        if ((${#TITLE} > 64)); then
           printf $'::error::Title %s contains more than 64 characters\n' "${(q+)TITLE}" >&2
           exit 2
         fi
@@ -122,7 +122,7 @@ jobs:
         readonly conclusion
         if [[ "${conclusion}" != success ]]; then
           printf $'::error::CI did not succeed for %s\n' "${COMMIT_SHA}" >&2
-          exit 8
+          exit 7
         fi
 
   release-start:
@@ -140,7 +140,7 @@ jobs:
       run: |
         if [[ "$(gh release list -L 1000 --json tagName -q 'any(.[]; .tagName == env.VERSION)')" = true ]]; then
           printf $'::error::Release %s already exists\n' "${VERSION}" >&2
-          exit 7
+          exit 8
         fi
 
     - name: 📝 Create draft release

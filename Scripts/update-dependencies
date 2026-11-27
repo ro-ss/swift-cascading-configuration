@@ -14,9 +14,7 @@
 print_notice '⬆️​ Updating dependencies for' "${@}"
 
 print_section '🍺 Homebrew'
-export SCC_DO_NOT_PRINT_NOTICE=
-Scripts/bootstrap
-unset SCC_DO_NOT_PRINT_NOTICE
+SCC_DO_NOT_PRINT_NOTICE='' Scripts/bootstrap
 
 print_section '🕊​ Swift'
 swift package update

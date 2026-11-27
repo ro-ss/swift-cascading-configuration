@@ -57,7 +57,8 @@ let baseScopeContextKeyPrefix = "cascadingConfiguration.baseScope"
 /// before the next step, each upstream provider whose floors (see
 /// <doc:CascadingProvider#Limiting-the-cascade>) allow its shorter key. Within
 /// 1 step, upstream providers are queried in the order in which they were
-/// provided.
+/// provided. A lookup returns the result of the 1st key that has a value (e.g.,
+/// its encoded key), or that of the 1st key tried if no key has one.
 ///
 /// ```swift
 /// let provider = CascadingProvider(providers: [.init(x), .init(y)])
@@ -74,7 +75,9 @@ let baseScopeContextKeyPrefix = "cascadingConfiguration.baseScope"
 /// An upstream provider can have a base scope: scopes that are prepended to
 /// every key that it is asked for, like a namespace. Unlike a key prefix (see
 /// ``ConfigProvider/prefixKeys(with:)``), a cascade can remove the components
-/// of a base scope, but only down to a separate floor.
+/// of a base scope, but only down to a separate floor. The key prefix of a
+/// scoped reader (see ``ConfigReader/scoped(to:)``), by contrast, is part of
+/// the requested key, so a cascade removes it like any other scope.
 ///
 /// ```swift
 /// let provider = CascadingProvider(
@@ -248,7 +251,7 @@ public extension CascadingProvider {
 		public var provider: any ConfigProvider
 
 		/// The scopes that are prepended to every key that the provider is asked
-		/// for (e.g., `["tool"]`).
+		/// for (e.g., `["tool"]`), unless the key's context overrides them.
 		public var baseScope: [String]
 
 		/// The minimum number of scopes, not counting the components of its base
@@ -465,8 +468,8 @@ extension CascadingProvider {
 	}
 
 	/// Returns the base scope that the indexed entries of a key context hold, or
-	/// `nil` if they hold none, or if an entry is missing, is extra, or has a
-	/// value of another type.
+	/// `nil` if they hold none, or if an entry is missing or has a value of
+	/// another type.
 	///
 	/// - Parameters:
 	///   - entries: The entries whose names start with `prefix`.
@@ -474,8 +477,11 @@ extension CascadingProvider {
 	/// - Returns: The base scope, if any.
 	// swiftlint:disable:next discouraged_optional_collection
 	private static func baseScope(from entries: [String: ConfigContextValue], prefix: String) -> [String]? {
-		// `entries` must hold only the count & each component
-		guard case let .int(count) = entries["\(prefix)count"], count == entries.count - 1 else {
+		// `entries` holds the count & each component, so a count of at least
+		// `entries.count` misses a component; `entries` can hold more, because a
+		// merge of 2 key contexts (e.g., by `ConfigReader.scoped(to:)`) keeps each
+		// component of the older base scope beyond the count of the newer one
+		guard case let .int(count) = entries["\(prefix)count"], (0..<entries.count).contains(count) else {
 			return nil
 		}
 		let components = (0..<count)

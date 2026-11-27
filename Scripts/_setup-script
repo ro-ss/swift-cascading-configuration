@@ -9,6 +9,7 @@
 # Performs boilerplate setup for scripts.
 #
 
+builtin unalias -a
 builtin unalias -as
 setopt err_exit extended_glob pipe_fail no_unset warn_create_global
 export IFS=$' \t\n\0'

@@ -190,6 +190,10 @@ struct CascadingLookupTests {
 			),
 			// The example of the documentation of the cascade context functions
 			(.cascadeScopeFloor(1).baseScope(["git"]), ["git.a.pager"]),
+			// A nonzero cascade scope floor keeps the whole base scope of the key,
+			// whatever its length
+			(.cascadeScopeFloor(1).baseScope(["org", "git"]), ["org.git.a.pager"]),
+			(.cascadeScopeFloor(1).baseScope([]), ["a.pager"]),
 		],
 	)
 	func `cascade context entries combine`(context: [String: ConfigContextValue], expected: [String]) throws {

@@ -40,9 +40,7 @@ where `main` is the trunk.
   intentional API break
 - Write tests
   - If you need help with tests, feel free to open a PR, then ask for help
-- Write [good commit messages](
-    https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html
-  )
+- Write commit messages as the [project guidelines](CLAUDE.md#git-workflow) say
 - Push your topic branch to your fork, then submit a pull request (PR)
   - If your PR is not ready to be merged, create a draft PR
   - If your PR breaks the API intentionally, say so in its description, so that
@@ -56,8 +54,8 @@ where `main` is the trunk.
 
 ## Becoming a Contributor
 
-To join the [team](https://github.com/orgs/ro-ss/teams/contributors), once a few
-of your PRs have been accepted, [open a contributor request](
+To join the contributors team, once a few of your PRs have been accepted, [open
+a contributor request](
   https://github.com/ro-ss/swift-cascading-configuration/issues/new?template=03-contributor-request.yaml
 ).
 

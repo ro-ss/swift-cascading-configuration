@@ -16,7 +16,7 @@ print_notice '⬇️​ Resolving oldest dependencies for' "${@}"
 
 ensure_command_available jq
 
-# Resolves all dependencies first, because resolving 1 to a version fails for a dependency that is not yet resolved
+# Resolves all dependencies beforehand, because resolving 1 to a version fails for a dependency that is not yet resolved
 # (e.g., in a fresh clone)
 swift package resolve
 
