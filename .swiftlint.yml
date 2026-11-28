@@ -36,8 +36,6 @@ disabled_rules:
 - strict_fileprivate
 - type_body_length
 - variable_shadowing
-attributes:
-  always_on_line_above: ['@TaskLocal']
 custom_rules:
   comment_period:
     name: Comment Period

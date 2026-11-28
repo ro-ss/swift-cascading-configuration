@@ -191,7 +191,7 @@ if git grep --untracked -nE '\(\("' -- Scripts .github/workflows; then
 	((exit_status |= 1))
 fi
 
-print_section '🏷 File Headers'
+print_section '🏷​ File Headers'
 # Each script & config file starts with a header that names the file, then the project, each on its own comment line
 # shellcheck disable=SC1036,SC2034,SC2206
 readonly -aU header_files=(
@@ -207,7 +207,7 @@ for file in "${header_files[@]}"; do
 	fi
 done
 
-print_section '⏺ Comment Periods'
+print_section '⚫ Comment Periods'
 # Each ordinary # comment after the header of a script or config file (whose description is written in sentences) ends
 # without a period, like each ordinary // comment, which SwiftLint checks
 integer has_comment_period=0
@@ -229,7 +229,7 @@ if ((has_comment_period)); then
 	((exit_status |= 1))
 fi
 
-print_section '⚙️ Workflow Conditions & References'
+print_section '⚙️​ Workflow Conditions & References'
 # GitHub Actions evaluates each if condition as an expression, so only one that starts with !, which YAML reads as a
 # tag, needs ${{…}}
 if git grep --untracked -nE '^[[:space:]]*if: \$\{\{[^!]' -- .github/workflows; then
@@ -255,8 +255,9 @@ print_section '🐙 ActionLint'
 actionlint -shellcheck shellcheck -- "${(@M)files:#.github/workflows/[^/]##.(yaml|yml)}"
 ((exit_status |= ${?}))
 
-print_section '🌈 zizmor'
-zizmor --offline -qq -- .github
+print_section '🌈 Zizmor'
+script -q /dev/null zizmor --offline -qq -- .github | # editorconfig-checker-disable-next-line
+	sed -E $'h; s/\x1b\\[[0-9;?]*[ -/]*[@-~]|\\[[0-9;]*m|\r//g; /^[[:space:]]*No findings to report\\. Good job![[:space:]]*\\([[:space:]]*[0-9]+ suppressed[[:space:]]*\\)[[:space:]]*$/d; g'
 ((exit_status |= ${?}))
 
 print_section '🐚 ShellCheck'

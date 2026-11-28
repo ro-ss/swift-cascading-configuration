@@ -187,7 +187,7 @@ jobs:
         SWIFT_VERSION: ${{matrix.swift}}
       run: |
         # Passes the default of the android_ndk_versions input of the swift_package_test.yml of the release of
-        # swiftlang/github-workflows that the step above uses, instead of the older default of the script (r27d), so
+        # swiftlang/github-workflows that an earlier step uses, instead of the older default of the script (r27d), so
         # review it whenever Dependabot updates that release
         "${SCRIPTS_DIRECTORY}/install-and-build-with-sdk.sh"\
           --android\
@@ -216,7 +216,6 @@ jobs:
       env:
         SCRIPTS_DIRECTORY: ${{steps.workflows-scripts.outputs.scripts_directory}}
       run: '"${SCRIPTS_DIRECTORY}/android/android-emulator-tests.sh" ${=ANDROID_SDK_TRIPLES}'
-
 
   build-test-windows:
     name: Build & Test (Windows, ${{matrix.swift}})
