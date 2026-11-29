@@ -20,7 +20,9 @@ struct CascadingSnapshotTests {
 		let snapshot = provider.snapshot()
 		#expect(snapshot.providerName == provider.providerName)
 
-		#expect(try snapshot.value(forKey: ["a", "b", "setting"], type: .string).value?.content == "2nd specific")
+		let specificResult = try snapshot.value(forKey: ["a", "b", "setting"], type: .string)
+		#expect(specificResult.value?.content == "2nd specific")
+		#expect(specificResult.encodedKey == "providers[1]: InMemoryProvider[2nd]: a.setting as a.setting")
 
 		#expect(try snapshot.value(forKey: ["x", "setting"], type: .string).value?.content == "1st general")
 	}

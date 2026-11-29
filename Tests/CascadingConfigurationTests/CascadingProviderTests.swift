@@ -171,6 +171,19 @@ struct CascadingProviderTests {
 	}
 
 	@available(Configuration 1.0, *)
+	@Test(.timeLimit(.minutes(1)))
+	func `watch value encoded key names upstream provider of same type & cascaded key`() async throws {
+		try await CascadingProvider(
+			providers: .init(InMemoryProvider(name: "1st", values: [:])),
+			.init(InMemoryProvider(name: "2nd", values: ["tool.a.setting": "2nd"]), baseScope: ["tool"]),
+		).watchValue(forKey: ["a", "b", "setting"], type: .string) { updates in
+			var iterator = updates.makeAsyncIterator()
+			let result = try await iterator.next(isolation: #isolation)?.get()
+			#expect(result?.encodedKey == "providers[1]: InMemoryProvider[2nd]: tool.a.setting as tool.a.setting")
+		}
+	}
+
+	@available(Configuration 1.0, *)
 	@Test
 	func `cascade scope floor through reader`() {
 		let config = ConfigReader(
