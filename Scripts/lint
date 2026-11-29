@@ -294,8 +294,8 @@ actionlint -shellcheck shellcheck -- "${(@M)files:#.github/workflows/[^/]##.(yam
 ((exit_status |= ${?}))
 
 print_section '🌈 Zizmor'
-script -q /dev/null zizmor --offline -qq -- .github | # editorconfig-checker-disable-next-line
-	sed -E $'h; s/\x1b\\[[0-9;?]*[ -/]*[@-~]|\\[[0-9;]*m|\r//g; /^[[:space:]]*No findings to report\\. Good job![[:space:]]*\\([[:space:]]*[0-9]+ suppressed[[:space:]]*\\)[[:space:]]*$/d; g'
+zizmor --color always --offline -qq -- .github | # editorconfig-checker-disable-next-line
+	sed -E $'h; s/\x1b\\[[0-9;?]*[ -/]*[@-~]|\\[[0-9;]*m//g; /^[[:space:]]*No findings to report\\. Good job![[:space:]]*\\([[:space:]]*[0-9]+ suppressed[[:space:]]*\\)[[:space:]]*$/d; g'
 ((exit_status |= ${?}))
 
 print_section '🐚 ShellCheck'
