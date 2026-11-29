@@ -1,5 +1,5 @@
 //
-// AbsoluteConfigKey+WithoutCascadeContext.swift
+// AbsoluteConfigKey+withoutCascadeContext.swift
 // swift-cascading-configuration
 //
 // Copyright © 2026 Ross Goldberg

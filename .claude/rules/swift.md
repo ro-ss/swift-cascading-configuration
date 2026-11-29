@@ -221,14 +221,18 @@ can change the concrete type without breaking callers.
 - Name a file that declares a nested type after the type's qualified name (e.g.,
   `CascadingProvider.CascadeScopeFloor.swift`), reserving `+` for a file that
   adds members or conformances to an existing type
+- Spell the part of a file name after `+` exactly as the 1 member that the file
+  adds, iff it adds 1 (e.g., `ConfigProvider+ignoringCascadeContext.swift`),
+  else in upper camel case (e.g., `Foo+Codable.swift`)
 
 ## Testing
 
 - Derive each test file path from its source file path by replacing the
   `Sources/X` prefix with `Tests/XTests` & appending `Tests` to the file name
   (e.g., `Sources/X/Foo.swift` → `Tests/XTests/FooTests.swift`), naming the test
-  suite after the file; for an extension file, drop the extended type (e.g.,
-  `ConfigProvider+Bar.swift` → `BarTests.swift`), and, for a nested type's file,
-  drop its parent types (e.g., `Foo.Bar.swift` → `BarTests.swift`), because
-  `file_name` requires each file to declare a type matching its name
+  suite after the file; for an extension file, drop the extended type &
+  capitalize the rest (e.g., `ConfigProvider+bar.swift` → `BarTests.swift`),
+  and, for a nested type's file, drop its parent types (e.g., `Foo.Bar.swift` →
+  `BarTests.swift`), because `file_name` requires each file to declare a type
+  matching its name
 - Use force unwrapping in tests where appropriate

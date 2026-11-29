@@ -1,5 +1,5 @@
 //
-// ConfigProvider+IgnoringCascadeContext.swift
+// ConfigProvider+ignoringCascadeContext.swift
 // swift-cascading-configuration
 //
 // Copyright © 2026 Ross Goldberg
