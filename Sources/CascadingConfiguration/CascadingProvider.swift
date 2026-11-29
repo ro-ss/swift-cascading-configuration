@@ -61,7 +61,7 @@ let baseScopeContextKeyPrefix = "cascadingConfiguration.baseScope"
 /// its encoded key), or that of the 1st key tried if no key has one.
 ///
 /// ```swift
-/// let provider = CascadingProvider(providers: [.init(x), .init(y)])
+/// let provider = CascadingProvider(providers: .init(x), .init(y))
 ///
 /// // Looking up "a.setting" queries, in order:
 /// // 1. "a.setting" from x
@@ -81,10 +81,8 @@ let baseScopeContextKeyPrefix = "cascadingConfiguration.baseScope"
 ///
 /// ```swift
 /// let provider = CascadingProvider(
-///     providers: [
-///         .init(EnvironmentVariablesProvider(), baseScope: ["tool"]),
-///         .init(fileProvider),
-///     ],
+///     providers: .init(EnvironmentVariablesProvider(), baseScope: ["tool"]),
+///     .init(fileProvider),
 /// )
 ///
 /// // Looking up "install.limit" queries, in order:
@@ -103,7 +101,7 @@ let baseScopeContextKeyPrefix = "cascadingConfiguration.baseScope"
 /// overrides via its context:
 ///
 /// ```swift
-/// let config = ConfigReader(provider: CascadingProvider(providers: [.init(env), .init(file)]))
+/// let config = ConfigReader(provider: CascadingProvider(providers: .init(env), .init(file)))
 ///
 /// // Tries "a.b.setting", then "a.setting", then "setting"
 /// let setting = config.string(forKey: "a.b.setting")
@@ -146,8 +144,8 @@ let baseScopeContextKeyPrefix = "cascadingConfiguration.baseScope"
 /// let config = ConfigReader(
 ///     providers: [
 ///         CommandLineArgumentsProvider().ignoringCascadeContext(),          // Exact keys only
-///         CascadingProvider(providers: [.init(env), .init(userFile)]),      // Cascades across both
-///         CascadingProvider(providers: [.init(defaultsFile)]),              // Cascades after the above find nothing
+///         CascadingProvider(providers: .init(env), .init(userFile)),        // Cascades across both
+///         CascadingProvider(providers: .init(defaultsFile)),                // Cascades after the above find nothing
 ///     ],
 /// )
 /// ```
@@ -174,6 +172,17 @@ public struct CascadingProvider: Sendable {
 	public init(providers: [UpstreamProvider]) {
 		precondition(!providers.isEmpty, "CascadingProvider requires at least 1 upstream provider")
 		upstreams = providers
+	}
+
+	/// Creates a new provider of at least 1 upstream provider, listed without an
+	/// array (e.g., `CascadingProvider(providers: .init(env), .init(file))`).
+	///
+	/// - Parameters:
+	///   - provider: The upstream provider that has the highest precedence for
+	///     any single key.
+	///   - otherProviders: The other upstream providers, in precedence order.
+	public init(providers provider: UpstreamProvider, _ otherProviders: UpstreamProvider...) {
+		self.init(providers: [provider] + otherProviders)
 	}
 }
 

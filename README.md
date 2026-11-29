@@ -28,10 +28,8 @@ import CascadingConfiguration
 
 let config = ConfigReader(
     provider: CascadingProvider(
-        providers: [
-            .init(EnvironmentVariablesProvider(), baseScope: ["tool"]),
-            .init(try await FileProvider<JSONSnapshot>(filePath: "tool.json")),
-        ],
+        providers: .init(EnvironmentVariablesProvider(), baseScope: ["tool"]),
+        .init(try await FileProvider<JSONSnapshot>(filePath: "tool.json")),
     ),
 )
 
@@ -121,8 +119,8 @@ that the cascade context cannot affect its lookups:
 let config = ConfigReader(
     providers: [
         CommandLineArgumentsProvider().ignoringCascadeContext(), // Exact keys only
-        CascadingProvider(providers: [.init(env), .init(userFile)]), // Cascades across both
-        CascadingProvider(providers: [.init(defaultsFile)]), // Cascades after the above find nothing
+        CascadingProvider(providers: .init(env), .init(userFile)), // Cascades across both
+        CascadingProvider(providers: .init(defaultsFile)), // Cascades after the above find nothing
     ],
 )
 ```

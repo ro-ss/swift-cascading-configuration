@@ -14,7 +14,7 @@ struct CascadingLookupTests {
 	@Test
 	func `base scope is prepended but never removed by default`() throws {
 		let recorder = KeyRecordingProvider()
-		_ = try CascadingProvider(providers: [.init(recorder, baseScope: ["tool"]), .init(recorder)])
+		_ = try CascadingProvider(providers: .init(recorder, baseScope: ["tool"]), .init(recorder))
 			.value(forKey: ["install", "limit"], type: .string)
 		#expect(recorder.keys == ["tool.install.limit", "install.limit", "tool.limit", "limit"])
 	}
@@ -24,7 +24,7 @@ struct CascadingLookupTests {
 	func `base scope is prepended to empty key`() throws {
 		let scoped = KeyRecordingProvider()
 		let unscoped = KeyRecordingProvider()
-		let provider = CascadingProvider(providers: [.init(scoped, baseScope: ["tool"]), .init(unscoped)])
+		let provider = CascadingProvider(providers: .init(scoped, baseScope: ["tool"]), .init(unscoped))
 		_ = try provider.value(forKey: [], type: .string)
 		#expect(scoped.keys == ["tool"])
 		#expect(unscoped.keys == [""])
@@ -34,7 +34,7 @@ struct CascadingLookupTests {
 	@Test
 	func `empty key cascades like any other key`() throws {
 		let recorder = KeyRecordingProvider()
-		let provider = CascadingProvider(providers: [.init(recorder, baseScope: ["org", "tool"])])
+		let provider = CascadingProvider(providers: .init(recorder, baseScope: ["org", "tool"]))
 		_ = try provider.value(forKey: .init([], context: .baseScopeCascadeScopeFloor(0)), type: .string)
 		#expect(recorder.keys == ["org.tool", "org", ""])
 		// A nonzero cascade scope floor keeps the whole base scope
@@ -50,7 +50,7 @@ struct CascadingLookupTests {
 	func `empty key removes cascade context & applies base scope context`() throws {
 		let unscoped = KeyRecordingProvider()
 		let scoped = KeyRecordingProvider()
-		_ = try CascadingProvider(providers: [.init(unscoped), .init(scoped, baseScope: ["tool"])]).value(
+		_ = try CascadingProvider(providers: .init(unscoped), .init(scoped, baseScope: ["tool"])).value(
 			forKey: .init([], context: ["environment": "production"].baseScope(["git"])),
 			type: .string,
 		)
@@ -63,10 +63,8 @@ struct CascadingLookupTests {
 	func `lookups interleave upstreams by step`() throws {
 		let recorder = KeyRecordingProvider()
 		_ = try CascadingProvider(
-			providers: [
-				.init(recorder, baseScope: ["tool"], baseScopeCascadeScopeFloor: 0),
-				.init(recorder, baseScope: ["org", "tool"], baseScopeCascadeScopeFloor: 0),
-			],
+			providers: .init(recorder, baseScope: ["tool"], baseScopeCascadeScopeFloor: 0),
+			.init(recorder, baseScope: ["org", "tool"], baseScopeCascadeScopeFloor: 0),
 		).value(forKey: ["pager"], type: .string)
 		#expect(recorder.keys == ["tool.pager", "org.tool.pager", "pager", "org.pager", "pager"])
 	}
@@ -87,7 +85,7 @@ struct CascadingLookupTests {
 		expected: [String],
 	) throws {
 		let recorder = KeyRecordingProvider()
-		let provider = CascadingProvider(providers: [.init(recorder, baseScope: ["tool"])])
+		let provider = CascadingProvider(providers: .init(recorder, baseScope: ["tool"]))
 		let context = floor.map([String: ConfigContextValue].baseScopeCascadeScopeFloor) ?? [:]
 		_ = try provider.value(forKey: .init(["install", "limit"], context: context), type: .string)
 		#expect(recorder.keys == expected)
@@ -97,7 +95,7 @@ struct CascadingLookupTests {
 	@Test
 	func `base scope cascade scope floor keeps leading components of the base scope`() throws {
 		let recorder = KeyRecordingProvider()
-		_ = try CascadingProvider(providers: [.init(recorder, baseScope: ["org", "tool"], baseScopeCascadeScopeFloor: 1)])
+		_ = try CascadingProvider(providers: .init(recorder, baseScope: ["org", "tool"], baseScopeCascadeScopeFloor: 1))
 			.value(forKey: ["a", "limit"], type: .string)
 		#expect(recorder.keys == ["org.tool.a.limit", "org.tool.limit", "org.limit"])
 	}
@@ -106,7 +104,7 @@ struct CascadingLookupTests {
 	@Test
 	func `context base scope cascade scope floor overrides upstream base scope cascade scope floor`() throws {
 		let recorder = KeyRecordingProvider()
-		_ = try CascadingProvider(providers: [.init(recorder, baseScope: ["tool"], baseScopeCascadeScopeFloor: 0)]).value(
+		_ = try CascadingProvider(providers: .init(recorder, baseScope: ["tool"], baseScopeCascadeScopeFloor: 0)).value(
 			forKey: .init(["install", "limit"], context: .baseScopeCascadeScopeFloor(.noCascading)),
 			type: .string,
 		)
@@ -128,9 +126,7 @@ struct CascadingLookupTests {
 		let recorder = KeyRecordingProvider()
 		let context = contextFloor.map([String: ConfigContextValue].cascadeScopeFloor) ?? [:]
 		_ = try CascadingProvider(
-			providers: [
-				.init(recorder, baseScope: ["tool"], cascadeScopeFloor: upstreamFloor, baseScopeCascadeScopeFloor: 0),
-			],
+			providers: .init(recorder, baseScope: ["tool"], cascadeScopeFloor: upstreamFloor, baseScopeCascadeScopeFloor: 0),
 		).value(forKey: .init(["install", "limit"], context: context), type: .string)
 		#expect(recorder.keys == ["tool.install.limit"])
 	}
@@ -140,9 +136,7 @@ struct CascadingLookupTests {
 	func `context cascade scope floor of 0 applies base scope cascade scope floor`() throws {
 		let recorder = KeyRecordingProvider()
 		_ = try CascadingProvider(
-			providers: [
-				.init(recorder, baseScope: ["tool"], cascadeScopeFloor: 1, baseScopeCascadeScopeFloor: 0),
-			],
+			providers: .init(recorder, baseScope: ["tool"], cascadeScopeFloor: 1, baseScopeCascadeScopeFloor: 0),
 		).value(forKey: .init(["install", "limit"], context: .cascadeScopeFloor(0)), type: .string)
 		#expect(recorder.keys == ["tool.install.limit", "tool.limit", "limit"])
 	}
@@ -152,9 +146,7 @@ struct CascadingLookupTests {
 	func `base scope cascade scope floor ignored without base scope`() throws {
 		let recorder = KeyRecordingProvider()
 		_ = try CascadingProvider(
-			providers: [
-				.init(recorder, cascadeScopeFloor: 1, baseScopeCascadeScopeFloor: 0),
-			],
+			providers: .init(recorder, cascadeScopeFloor: 1, baseScopeCascadeScopeFloor: 0),
 		).value(forKey: ["install", "limit"], type: .string)
 		#expect(recorder.keys == ["install.limit"])
 	}
@@ -173,7 +165,7 @@ struct CascadingLookupTests {
 	) throws {
 		let scoped = KeyRecordingProvider()
 		let unscoped = KeyRecordingProvider()
-		_ = try CascadingProvider(providers: [.init(scoped, baseScope: ["tool"]), .init(unscoped)]).value(
+		_ = try CascadingProvider(providers: .init(scoped, baseScope: ["tool"]), .init(unscoped)).value(
 			forKey: .init(["pager"], context: .baseScope(baseScope)),
 			type: .string,
 		)
@@ -198,7 +190,7 @@ struct CascadingLookupTests {
 	)
 	func `cascade context entries combine`(context: [String: ConfigContextValue], expected: [String]) throws {
 		let recorder = KeyRecordingProvider()
-		_ = try CascadingProvider(providers: [.init(recorder, baseScope: ["tool"])])
+		_ = try CascadingProvider(providers: .init(recorder, baseScope: ["tool"]))
 			.value(forKey: .init(["a", "pager"], context: context), type: .string)
 		#expect(recorder.keys == expected)
 	}
@@ -208,11 +200,9 @@ struct CascadingLookupTests {
 	func `cascading value stops at 1st value`() throws {
 		let recorder = KeyRecordingProvider()
 		let result = try CascadingProvider(
-			providers: [
-				.init(InMemoryProvider(values: ["a.setting": "specific"])),
-				.init(recorder),
-				.init(FailingProvider(failingKey: ["setting"])),
-			],
+			providers: .init(InMemoryProvider(values: ["a.setting": "specific"])),
+			.init(recorder),
+			.init(FailingProvider(failingKey: ["setting"])),
 		).value(forKey: ["a", "setting"], type: .string)
 		#expect(result.value?.content == "specific")
 		#expect(recorder.keys.isEmpty)
@@ -225,7 +215,8 @@ struct CascadingLookupTests {
 		let recorder = KeyRecordingProvider()
 		#expect(throws: (any Error).self) {
 			try CascadingProvider(
-				providers: [.init(InMemoryProvider(values: ["a.setting": 1, "setting": "general"])), .init(recorder)],
+				providers: .init(InMemoryProvider(values: ["a.setting": 1, "setting": "general"])),
+				.init(recorder),
 			).value(forKey: ["a", "setting"], type: .string)
 		}
 		#expect(recorder.keys.isEmpty)
@@ -245,7 +236,7 @@ struct CascadingLookupTests {
 	func `cascade scope floor limits cascade`(cascadeScopeFloor: Int?, expected: ConfigContent?) throws {
 		// The only value is at a key with 1 scope, so the lookup finds it unless
 		// the floor is above 1
-		let provider = CascadingProvider(providers: [.init(InMemoryProvider(values: ["a.setting": "1 scope"]))])
+		let provider = CascadingProvider(providers: .init(InMemoryProvider(values: ["a.setting": "1 scope"])))
 		let key = AbsoluteConfigKey(
 			["a", "b", "c", "setting"],
 			context: cascadeScopeFloor.map { ["cascadingConfiguration.cascadeScopeFloor": .int($0)] } ?? [:],
@@ -258,10 +249,8 @@ struct CascadingLookupTests {
 	@Test
 	func `upstream cascade scope floor limits only its upstream`() throws {
 		let provider = CascadingProvider(
-			providers: [
-				.init(InMemoryProvider(name: "floored", values: ["setting": "floored"]), cascadeScopeFloor: 1),
-				.init(InMemoryProvider(name: "full", values: ["setting": "full"])),
-			],
+			providers: .init(InMemoryProvider(name: "floored", values: ["setting": "floored"]), cascadeScopeFloor: 1),
+			.init(InMemoryProvider(name: "full", values: ["setting": "full"])),
 		)
 		#expect(try provider.value(forKey: ["a", "setting"], type: .string).value?.content == "full")
 	}
@@ -270,7 +259,7 @@ struct CascadingLookupTests {
 	@Test
 	func `context cascade scope floor overrides upstream cascade scope floor`() throws {
 		let provider = CascadingProvider(
-			providers: [.init(InMemoryProvider(values: ["setting": "general"]), cascadeScopeFloor: .noCascading)],
+			providers: .init(InMemoryProvider(values: ["setting": "general"]), cascadeScopeFloor: .noCascading),
 		)
 		let key = AbsoluteConfigKey(["a", "setting"], context: .cascadeScopeFloor(0))
 		#expect(try provider.value(forKey: key, type: .string).value?.content == "general")
@@ -281,9 +270,7 @@ struct CascadingLookupTests {
 	func `cascade scope floor stops at no cascading`() throws {
 		let recorder = KeyRecordingProvider()
 		_ = try CascadingProvider(
-			providers: [
-				.init(recorder, baseScope: ["tool"], cascadeScopeFloor: .noCascading),
-			],
+			providers: .init(recorder, baseScope: ["tool"], cascadeScopeFloor: .noCascading),
 		).value(forKey: ["install", "limit"], type: .string)
 		#expect(recorder.keys == ["tool.install.limit"])
 	}

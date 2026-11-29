@@ -31,7 +31,7 @@ public extension ConfigProvider {
 	/// let config = ConfigReader(
 	///     providers: [
 	///         overridesProvider.ignoringCascadeContext(),
-	///         CascadingProvider(providers: [.init(envProvider), .init(fileProvider)]),
+	///         CascadingProvider(providers: .init(envProvider), .init(fileProvider)),
 	///     ],
 	/// )
 	///
