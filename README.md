@@ -131,9 +131,9 @@ Configuration (see [Traits](#traits)).
 ### Watching & Errors
 
 Snapshots, fetching values, watching values & watching snapshots follow the same
-cascade as a synchronous lookup. When an upstream provider throws an error,
-`CascadingProvider` propagates it immediately instead of trying the next
-provider or key.
+cascade as a synchronous lookup. When an upstream provider throws an error for a
+key that the cascade tries, `CascadingProvider` propagates it instead of the
+result of any later provider or key.
 
 ## Installation
 

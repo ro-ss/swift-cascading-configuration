@@ -130,8 +130,8 @@ public import Configuration
 ///
 /// Snapshots, fetching values, watching values & watching snapshots follow the
 /// same cascade as a synchronous lookup. When an upstream provider throws an
-/// error, `CascadingProvider` propagates it immediately instead of trying the
-/// next provider or key.
+/// error for a key that the cascade tries, `CascadingProvider` propagates it
+/// instead of the result of any later provider or key.
 @available(Configuration 1.0, *)
 public struct CascadingProvider: Sendable {
 	/// The upstream providers, in precedence order.
