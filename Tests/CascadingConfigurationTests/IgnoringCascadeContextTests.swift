@@ -43,7 +43,7 @@ struct IgnoringCascadeContextTests {
 
 	@available(Configuration 1.0, *)
 	@Test
-	func `ignoring cascade context keeps the provider name`() {
+	func `ignoring cascade context keeps the provider name & descriptions`() {
 		let upstream = InMemoryProvider(name: "user", values: [:])
 		let ignoring = upstream.ignoringCascadeContext()
 		#expect(ignoring.providerName == upstream.providerName)
