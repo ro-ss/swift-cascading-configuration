@@ -49,6 +49,7 @@ struct IgnoringCascadeContextTests {
 		#expect(ignoring.providerName == upstream.providerName)
 		#expect(ignoring.snapshot().providerName == upstream.snapshot().providerName)
 		#expect(String(describing: ignoring) == String(describing: upstream))
+		#expect(String(reflecting: ignoring) == String(reflecting: upstream))
 	}
 
 	@available(Configuration 1.0, *)
