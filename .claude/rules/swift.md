@@ -216,12 +216,19 @@ can change the concrete type without breaking callers.
 1. Open only 1 unclosed scope per line
 2. Close only 1 scope opened on a previous line per line
 
+## File Naming
+
+- Name a file that declares a nested type after the type's qualified name (e.g.,
+  `CascadingProvider.CascadeScopeFloor.swift`), reserving `+` for a file that
+  adds members or conformances to an existing type
+
 ## Testing
 
 - Derive each test file path from its source file path by replacing the
   `Sources/X` prefix with `Tests/XTests` & appending `Tests` to the file name
   (e.g., `Sources/X/Foo.swift` → `Tests/XTests/FooTests.swift`), naming the test
   suite after the file; for an extension file, drop the extended type (e.g.,
-  `ConfigProvider+Bar.swift` → `BarTests.swift`), because `file_name` requires
-  each file to declare a type matching its name
+  `ConfigProvider+Bar.swift` → `BarTests.swift`), and, for a nested type's file,
+  drop its parent types (e.g., `Foo.Bar.swift` → `BarTests.swift`), because
+  `file_name` requires each file to declare a type matching its name
 - Use force unwrapping in tests where appropriate

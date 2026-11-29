@@ -1,5 +1,5 @@
 //
-// CascadingProvider+UpstreamProvider.swift
+// CascadingProvider.UpstreamProvider.swift
 // swift-cascading-configuration
 //
 // Copyright © 2026 Ross Goldberg

@@ -1,5 +1,5 @@
 //
-// CascadingProvider+CascadeScopeFloor.swift
+// CascadingProvider.CascadeScopeFloor.swift
 // swift-cascading-configuration
 //
 // Copyright © 2026 Ross Goldberg
