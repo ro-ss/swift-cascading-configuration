@@ -438,17 +438,6 @@ struct CascadingProviderTests {
 
 	@available(Configuration 1.0, *)
 	@Test
-	func `variadic upstream providers keep their order`() {
-		let first = CascadingProvider.UpstreamProvider(InMemoryProvider(name: "1st", values: [:]))
-		let second = CascadingProvider.UpstreamProvider(InMemoryProvider(name: "2nd", values: [:]))
-		#expect(
-			CascadingProvider(providers: first, second).description
-				== CascadingProvider(providers: [first, second]).description,
-		)
-	}
-
-	@available(Configuration 1.0, *)
-	@Test
 	func `debug description`() {
 		#expect(
 			CascadingProvider(providers: .init(InMemoryProvider(name: "1st", values: [:]))).debugDescription == """
@@ -456,6 +445,17 @@ struct CascadingProviderTests {
 				UpstreamProvider[provider: InMemoryProvider[1st, 0 values: ], baseScope: [], \
 				cascadeScopeFloor: 0, baseScopeCascadeScopeFloor: noCascading]]
 				""",
+		)
+	}
+
+	@available(Configuration 1.0, *)
+	@Test
+	func `variadic upstream providers keep their order`() {
+		let first = CascadingProvider.UpstreamProvider(InMemoryProvider(name: "1st", values: [:]))
+		let second = CascadingProvider.UpstreamProvider(InMemoryProvider(name: "2nd", values: [:]))
+		#expect(
+			CascadingProvider(providers: first, second).description
+				== CascadingProvider(providers: [first, second]).description,
 		)
 	}
 
