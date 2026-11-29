@@ -8,7 +8,7 @@
 - ``init(providers:_:)``
 - ``UpstreamProvider``
 
-### Limiting the cascade
+### Setting cascade scope floors
 
 - ``CascadeScopeFloor``
 - ``Swift/Dictionary/cascadeScopeFloor(_:)-type.method``
@@ -21,6 +21,6 @@
 - ``Swift/Dictionary/baseScope(_:)-type.method``
 - ``Swift/Dictionary/baseScope(_:)-method``
 
-### Combining with other providers
+### Ignoring the cascade context
 
 - ``ConfigProvider/ignoringCascadeContext()``
