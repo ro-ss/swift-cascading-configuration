@@ -225,7 +225,7 @@ struct CascadingLookupTests {
 	@available(Configuration 1.0, *)
 	@Test(
 		arguments: [
-			(Int?.none, ConfigContent?.some("1 scope")),
+			(CascadingProvider.CascadeScopeFloor?.none, ConfigContent?.some("1 scope")),
 			(0, "1 scope"),
 			(1, "1 scope"),
 			(2, nil),
@@ -233,13 +233,16 @@ struct CascadingLookupTests {
 			(4, nil),
 		],
 	)
-	func `cascade scope floor limits cascade`(cascadeScopeFloor: Int?, expected: ConfigContent?) throws {
+	func `cascade scope floor limits cascade`(
+		cascadeScopeFloor: CascadingProvider.CascadeScopeFloor?,
+		expected: ConfigContent?,
+	) throws {
 		// The only value is at a key with 1 scope, so the lookup finds it unless
 		// the floor is above 1
 		let provider = CascadingProvider(providers: .init(InMemoryProvider(values: ["a.setting": "1 scope"])))
 		let key = AbsoluteConfigKey(
 			["a", "b", "c", "setting"],
-			context: cascadeScopeFloor.map { ["cascadingConfiguration.cascadeScopeFloor": .int($0)] } ?? [:],
+			context: cascadeScopeFloor.map([String: ConfigContextValue].cascadeScopeFloor) ?? [:],
 		)
 		#expect(try provider.value(forKey: key, type: .string).value?.content == expected)
 		#expect(try provider.snapshot().value(forKey: key, type: .string).value?.content == expected)
