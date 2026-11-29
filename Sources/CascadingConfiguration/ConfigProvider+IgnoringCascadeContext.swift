@@ -39,13 +39,12 @@ public extension ConfigProvider {
 	/// let value = config.string(forKey: .init("a.setting", context: .cascadeScopeFloor(1)))
 	/// ```
 	///
+	/// The returned provider has the same `providerName` as this one, so that an
+	/// access report names this provider, not the removal.
+	///
 	/// - Returns: A provider that removes the cascade context from the context of
 	///   each key.
 	func ignoringCascadeContext() -> some ConfigProvider {
-		KeyMappingProvider(upstream: self) { key in
-			var key = key
-			CascadingProvider.removeCascadeContext(from: &key.context)
-			return key
-		}
+		CascadeContextIgnoringProvider(upstream: self)
 	}
 }

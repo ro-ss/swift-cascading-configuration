@@ -42,6 +42,16 @@ struct IgnoringCascadeContextTests {
 	}
 
 	@available(Configuration 1.0, *)
+	@Test
+	func `ignoring cascade context keeps the provider name`() {
+		let upstream = InMemoryProvider(name: "user", values: [:])
+		let ignoring = upstream.ignoringCascadeContext()
+		#expect(ignoring.providerName == upstream.providerName)
+		#expect(ignoring.snapshot().providerName == upstream.snapshot().providerName)
+		#expect(String(describing: ignoring) == String(describing: upstream))
+	}
+
+	@available(Configuration 1.0, *)
 	@Test(.timeLimit(.minutes(1)))
 	func `ignoring cascade context applies to every kind of lookup`() async throws {
 		let ignoring = InMemoryProvider(values: [.init(["foo"]): "bar"]).ignoringCascadeContext()
