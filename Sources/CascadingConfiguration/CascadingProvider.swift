@@ -80,7 +80,7 @@ public import Configuration
 /// let setting = config.string(forKey: "a.b.setting")
 ///
 /// // Tries "a.b.setting", then "a.setting"
-/// let scopedSetting = config.string(forKey: .init("a.b.setting", context: .cascadeScopeFloor(1)))
+/// let limitedSetting = config.string(forKey: .init("a.b.setting", context: .cascadeScopeFloor(1)))
 /// ```
 ///
 /// A base scope cascade scope floor is the minimum number of components of its
