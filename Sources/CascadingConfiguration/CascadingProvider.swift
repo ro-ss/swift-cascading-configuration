@@ -135,7 +135,7 @@ public import Configuration
 @available(Configuration 1.0, *)
 public struct CascadingProvider: Sendable {
 	/// The upstream providers, in precedence order.
-	private let upstreams: [UpstreamProvider]
+	let upstreams: [UpstreamProvider]
 
 	/// Creates a new provider.
 	///
@@ -220,7 +220,7 @@ extension CascadingProvider: ConfigProvider {
 	}
 
 	public func snapshot() -> any ConfigSnapshot {
-		CascadingSnapshot(upstreams: upstreams, snapshots: upstreams.map { $0.provider.snapshot() })
+		CascadingSnapshot(provider: self, snapshots: upstreams.map { $0.provider.snapshot() })
 	}
 
 	public func watchSnapshot<Return: ~Copyable>(
@@ -235,7 +235,7 @@ extension CascadingProvider: ConfigProvider {
 			try await updatesHandler(
 				.init(
 					combineLatestMany(providerUpdateSequences)
-						.map { [upstreams] in CascadingSnapshot(upstreams: upstreams, snapshots: $0) },
+						.map { [self] in CascadingSnapshot(provider: self, snapshots: $0) },
 				),
 			)
 		}
