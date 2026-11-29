@@ -1,5 +1,5 @@
 //
-// Dictionary+CascadeContext.swift
+// CascadingProvider.CascadeContext.swift
 // swift-cascading-configuration
 //
 // Copyright © 2026 Ross Goldberg
@@ -7,6 +7,109 @@
 //
 
 public import Configuration
+
+/// The name of the key context entry that holds a key's cascade scope floor.
+///
+/// The cascade scope floor is an integer: the minimum number of scopes, not
+/// counting the components of its base scope, that a key tried by a cascading
+/// lookup keeps. It overrides the cascade scope floor of every upstream
+/// provider. An entry whose value is not a nonnegative integer is ignored.
+let cascadeScopeFloorContextKey = "cascadingConfiguration.cascadeScopeFloor"
+
+/// The name of the key context entry that holds a key's base scope cascade
+/// scope floor.
+///
+/// The base scope cascade scope floor is an integer: the minimum number of
+/// components of its base scope that a key tried by a cascading lookup keeps,
+/// if its cascade scope floor is `0`. It overrides the base scope cascade scope
+/// floor of every upstream provider whose base scope is not empty. An entry
+/// whose value is not a nonnegative integer is ignored.
+let baseScopeCascadeScopeFloorContextKey = "cascadingConfiguration.baseScopeCascadeScopeFloor"
+
+/// The prefix of the names of the key context entries that hold a key's base
+/// scope.
+///
+/// A context value cannot be an array, so `baseScope(_:)` stores the base scope
+/// as indexed entries (e.g., `cascadingConfiguration.baseScope.count`,
+/// `cascadingConfiguration.baseScope.0` &
+/// `cascadingConfiguration.baseScope.1`).
+let baseScopeContextKeyPrefix = "cascadingConfiguration.baseScope"
+
+@available(Configuration 1.0, *)
+extension CascadingProvider {
+	/// The entries of a key context that configure a cascade.
+	struct CascadeContext {
+		/// The cascade scope floor that overrides that of every upstream provider,
+		/// if any.
+		var cascadeScopeFloor: CascadeScopeFloor?
+
+		/// The base scope cascade scope floor that overrides that of every upstream
+		/// provider whose base scope is not empty, if any.
+		var baseScopeCascadeScopeFloor: CascadeScopeFloor?
+
+		/// The base scope that overrides that of every upstream provider whose base
+		/// scope is not empty, if any; `[]` removes every base scope.
+		var baseScope: [String]? // swiftlint:disable:this discouraged_optional_collection
+	}
+
+	/// Removes every entry of the cascade context from `context`.
+	///
+	/// - Parameter context: The key context, which keeps every other entry.
+	/// - Returns: The cascade context that `context` held.
+	@discardableResult
+	static func removeCascadeContext(from context: inout [String: ConfigContextValue]) -> CascadeContext {
+		let baseScopePrefix = "\(baseScopeContextKeyPrefix)."
+		let baseScopeEntries = context.filter { $0.key.hasPrefix(baseScopePrefix) }
+		context = context.filter { !$0.key.hasPrefix(baseScopePrefix) }
+		return .init(
+			cascadeScopeFloor: .init(contextValue: context.removeValue(forKey: cascadeScopeFloorContextKey)),
+			baseScopeCascadeScopeFloor: .init(
+				contextValue: context.removeValue(forKey: baseScopeCascadeScopeFloorContextKey),
+			),
+			baseScope: baseScope(from: baseScopeEntries, prefix: baseScopePrefix),
+		)
+	}
+
+	/// Returns the base scope that the indexed entries of a key context hold, or
+	/// `nil` if they hold none, or if an entry is missing or has a value of
+	/// another type.
+	///
+	/// - Parameters:
+	///   - entries: The entries whose names start with `prefix`.
+	///   - prefix: The prefix of the names of the entries.
+	/// - Returns: The base scope, if any.
+	// swiftlint:disable:next discouraged_optional_collection
+	private static func baseScope(from entries: [String: ConfigContextValue], prefix: String) -> [String]? {
+		// `entries` holds the count & each component, so a count of at least
+		// `entries.count` misses a component; `entries` can hold more, because a
+		// merge of 2 key contexts (e.g., by `ConfigReader.scoped(to:)`) keeps each
+		// component of the older base scope beyond the count of the newer one
+		guard case let .int(count) = entries["\(prefix)count"], (0..<entries.count).contains(count) else {
+			return nil
+		}
+		let components = (0..<count)
+			.compactMap { index in
+				if case let .string(component) = entries["\(prefix)\(index)"] {
+					component
+				} else {
+					nil
+				}
+			}
+		return components.count == count ? components : nil
+	}
+}
+
+@available(Configuration 1.0, *)
+extension CascadingProvider.CascadeScopeFloor {
+	/// The floor of a key context value, or `nil` if the value is not a
+	/// nonnegative integer.
+	init?(contextValue: ConfigContextValue?) {
+		guard case let .int(rawValue) = contextValue else {
+			return nil
+		}
+		self.init(rawValue: rawValue)
+	}
+}
 
 /// The functions that set the cascade context (which only ``CascadingProvider``
 /// reads) of a key context.

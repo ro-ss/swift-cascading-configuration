@@ -6,8 +6,6 @@
 // SPDX-License-Identifier: MIT
 //
 
-import Configuration
-
 @available(Configuration 1.0, *)
 public extension CascadingProvider {
 	/// A minimum number of leading scopes that a cascade keeps (e.g., `1`): a
@@ -21,15 +19,6 @@ public extension CascadingProvider {
 
 		/// The minimum number of leading scopes that a cascade keeps.
 		public let rawValue: Int
-
-		/// The floor of a key context value, or `nil` if the value is not a
-		/// nonnegative integer.
-		init?(contextValue: ConfigContextValue?) {
-			guard case let .int(rawValue) = contextValue else {
-				return nil
-			}
-			self.init(rawValue: rawValue)
-		}
 
 		private init(validRawValue: Int) {
 			rawValue = validRawValue
