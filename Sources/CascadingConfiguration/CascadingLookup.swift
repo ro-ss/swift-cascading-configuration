@@ -67,7 +67,7 @@ func cascadingLookups(
 		}
 }
 
-/// Resolves a value by trying every lookup, in order.
+/// Resolves a value by trying each lookup, in order, until one finds a value.
 /// - Parameters:
 ///   - lookups: The lookups to try, in order. Must not be empty.
 ///   - lookUp: A closure that runs a lookup.
@@ -90,7 +90,8 @@ func cascadingValue<LookUpError: Error>(
 	return result.value == nil ? firstResult : result
 }
 
-/// Resolves a value by trying every asynchronous lookup, in order.
+/// Resolves a value by trying each asynchronous lookup, in order, until one
+/// finds a value.
 /// - Parameters:
 ///   - lookups: The lookups to try, in order. Must not be empty.
 ///   - lookUp: A closure that runs a lookup.
