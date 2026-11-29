@@ -34,11 +34,11 @@ func cascadingLookups(
 ) -> [CascadingLookup] {
 	var context = key.context
 	let cascadeContext = CascadingProvider.removeCascadeContext(from: &context)
-	let baseScopes = upstreams.map { $0.baseScope.isEmpty ? [] : cascadeContext.baseScope ?? $0.baseScope }
 	// The last component (none for an empty key), which the cascade never removes
 	let name = key.components.suffix(1)
 	let scope = key.components.dropLast()
-	let plans = zip(upstreams, baseScopes).map { upstream, baseScope in
+	let plans = upstreams.map { upstream in
+		let baseScope = upstream.baseScope.isEmpty ? [] : cascadeContext.baseScope ?? upstream.baseScope
 		let cascadeScopeFloor = (cascadeContext.cascadeScopeFloor ?? upstream.cascadeScopeFloor).rawValue
 		// The cascade removes a base scope only after every other scope, so a base
 		// scope cascade scope floor applies only if no other scope must be kept
