@@ -5,6 +5,7 @@
 ### Creating a cascading provider
 
 - ``init(providers:)``
+- ``init(providers:_:)``
 - ``UpstreamProvider``
 
 ### Limiting the cascade
