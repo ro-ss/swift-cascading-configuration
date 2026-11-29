@@ -202,9 +202,8 @@ extension CascadingProvider: ConfigProvider {
 				.init(
 					combineLatestMany(targetUpdateSequences)
 						.map { results in
-							// Return the 1st error or non-nil success from an upstream
-							// provider; if every upstream result is a nil success, return the
-							// 1st one
+							// Return the 1st error or non-nil success, in lookup order; if
+							// every result is a nil success, return the 1st one
 							results.first { result in
 								if case let .success(lookupResult) = result {
 									lookupResult.value != nil
