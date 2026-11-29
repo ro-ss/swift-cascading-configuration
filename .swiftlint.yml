@@ -48,6 +48,12 @@ custom_rules:
     regex: '///(?![ \t]*(?:https?://|[-*+] (?![A-Za-z]\w*(?: [^\s:]+)?: )|```))[^\n]*[^.:!?\s\n]$(?!\n[ \t]*///)'
     match_kinds: [doccomment, doccomment.field, comment.url]
     message: End each sentence of a DocC (`///`) comment with a period
+  doc_comment_callout_blank_line:
+    name: DocC Callout Blank Line
+    # Exempts a callout that follows another callout, or a continuation line of one
+    regex: '///[ \t](?![-\s])[^\n]*\n[ \t]*///[ \t]+- [A-Z][A-Za-z]*(?: [^\s:]+)?:'
+    match_kinds: [doccomment, doccomment.field, comment.url]
+    message: Precede the 1st callout (e.g., `- Parameters:`) of a DocC (`///`) comment with a blank `///` line
   one_line_closure_shorthand_arguments:
     name: 1-Line Closure Shorthand Arguments
     regex: \{ *[a-z][A-Za-z0-9_]*( *, *[a-z][A-Za-z0-9_]*)* in [^{}\n]*(\{[^{}\n]*\}[^{}\n]*)*\}

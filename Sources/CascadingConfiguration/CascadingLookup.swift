@@ -23,6 +23,7 @@ typealias CascadingLookup = (upstreamIndex: Int, key: AbsoluteConfigKey)
 /// cascading after the other stops (e.g., for `pager`, with base scope cascade
 /// scope floor `0` & base scopes `["tool"]` & `["org", "tool"]`: `tool.pager`,
 /// `org.tool.pager`, `pager`, `org.pager`, then `pager`).
+///
 /// - Parameters:
 ///   - key: The requested key, whose context may hold the cascade context.
 ///   - upstreams: The upstream providers, in precedence order.
@@ -68,6 +69,7 @@ func cascadingLookups(
 }
 
 /// Resolves a value by trying each lookup, in order, until one finds a value.
+///
 /// - Parameters:
 ///   - lookups: The lookups to try, in order. Must not be empty.
 ///   - lookUp: A closure that runs a lookup.
@@ -92,6 +94,7 @@ func cascadingValue<LookUpError: Error>(
 
 /// Resolves a value by trying each asynchronous lookup, in order, until one
 /// finds a value.
+///
 /// - Parameters:
 ///   - lookups: The lookups to try, in order. Must not be empty.
 ///   - lookUp: A closure that runs a lookup.

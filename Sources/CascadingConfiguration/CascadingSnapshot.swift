@@ -30,6 +30,7 @@ extension CascadingSnapshot: ConfigSnapshot {
 
 	/// Returns the value for the specified key, or for the most specific
 	/// cascading key that has one.
+	///
 	/// - Parameters:
 	///   - key: The configuration key to look up.
 	///   - type: The expected configuration value type.
