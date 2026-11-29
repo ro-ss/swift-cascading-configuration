@@ -182,9 +182,8 @@ extension CascadingProvider: ConfigProvider {
 	public func watchValue<Return: ~Copyable>(
 		forKey key: AbsoluteConfigKey,
 		type: ConfigType,
-		updatesHandler: (
-			_ updates: ConfigUpdatesAsyncSequence<Result<LookupResult, any Error>, Never>,
-		) async throws -> Return,
+		updatesHandler: // swiftformat:disable:next indent
+			(_ updates: ConfigUpdatesAsyncSequence<Result<LookupResult, any Error>, Never>) async throws -> Return,
 	) async throws -> Return {
 		// Ordered like a synchronous lookup
 		let targets = cascadingLookups(forKey: key, upstreams: upstreams)
