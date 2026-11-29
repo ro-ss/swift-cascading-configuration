@@ -30,8 +30,22 @@ public import Configuration
 /// before the next step, each upstream provider whose floors (see
 /// <doc:CascadingProvider#Limiting-the-cascade>) allow its shorter key. Within
 /// 1 step, upstream providers are queried in the order in which they were
-/// provided. A lookup returns the result of the 1st key that has a value (e.g.,
-/// its encoded key), or that of the 1st key tried if no key has one.
+/// provided. A lookup returns the result of the 1st key that has a value, or
+/// that of the 1st key tried if no key has one.
+///
+/// The encoded key of that result also names its upstream provider (by index &
+/// name) & the key that the upstream provider was asked for, so that, e.g., an
+/// ``AccessReporter`` reports which key of which upstream provider supplied
+/// each value:
+///
+/// ```text
+/// providers[1]: EnvironmentVariablesProvider: a.b.setting as A_B_SETTING
+/// ```
+///
+/// A nested `CascadingProvider` annotates its own encoded keys, so the encoded
+/// key of a result from a nested `CascadingProvider` ends with the annotation
+/// of the nested `CascadingProvider` (e.g.,
+/// `… as providers[0]: InMemoryProvider[]: setting as setting`).
 ///
 /// ```swift
 /// let provider = CascadingProvider(providers: .init(x), .init(y))
@@ -169,13 +183,17 @@ extension CascadingProvider: ConfigProvider {
 
 	public func value(forKey key: AbsoluteConfigKey, type: ConfigType) throws -> LookupResult {
 		try cascadingValue(of: cascadingLookups(forKey: key, upstreams: upstreams)) { lookup in
-			try upstreams[lookup.upstreamIndex].provider.value(forKey: lookup.key, type: type)
+			let provider = upstreams[lookup.upstreamIndex].provider
+			return try provider.value(forKey: lookup.key, type: type)
+				.annotated(with: lookup, providerName: provider.providerName)
 		}
 	}
 
 	public func fetchValue(forKey key: AbsoluteConfigKey, type: ConfigType) async throws -> LookupResult {
 		try await cascadingValue(of: cascadingLookups(forKey: key, upstreams: upstreams)) { lookup in
-			try await upstreams[lookup.upstreamIndex].provider.fetchValue(forKey: lookup.key, type: type)
+			let provider = upstreams[lookup.upstreamIndex].provider
+			return try await provider.fetchValue(forKey: lookup.key, type: type)
+				.annotated(with: lookup, providerName: provider.providerName)
 		}
 	}
 
@@ -186,10 +204,10 @@ extension CascadingProvider: ConfigProvider {
 			(_ updates: ConfigUpdatesAsyncSequence<Result<LookupResult, any Error>, Never>) async throws -> Return,
 	) async throws -> Return {
 		// Ordered like a synchronous lookup
-		let targets = cascadingLookups(forKey: key, upstreams: upstreams)
-			.map { lookup in
-				(provider: upstreams[lookup.upstreamIndex].provider, key: lookup.key)
-			}
+		let lookups = cascadingLookups(forKey: key, upstreams: upstreams)
+		let targets = lookups.map { lookup in
+			(provider: upstreams[lookup.upstreamIndex].provider, key: lookup.key)
+		}
 		var updateSequences = [any AsyncSequence<Result<LookupResult, any Error>, Never> & Sendable]()
 		updateSequences.reserveCapacity(targets.count)
 		return try await withTargetsWatchingValue(
@@ -203,14 +221,17 @@ extension CascadingProvider: ConfigProvider {
 						.map { results in
 							// Return the 1st error or non-nil success, in lookup order; if
 							// every result is a nil success, return the 1st one
-							results.first { result in
+							let index = results.firstIndex { result in
 								if case let .success(lookupResult) = result {
 									lookupResult.value != nil
 								} else {
 									true
 								}
 							}
-								?? results[0]
+								?? 0
+							return results[index].map { lookupResult in
+								lookupResult.annotated(with: lookups[index], providerName: targets[index].provider.providerName)
+							}
 						},
 				),
 			)

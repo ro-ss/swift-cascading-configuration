@@ -35,11 +35,17 @@ extension CascadingSnapshot: ConfigSnapshot {
 	///   - key: The configuration key to look up.
 	///   - type: The expected configuration value type.
 	/// - Returns: The 1st non-nil lookup result, or the result of the 1st lookup
-	///   if no upstream snapshot has a value.
+	///   if no upstream snapshot has a value, with an encoded key that also names
+	///   its upstream provider & the key that the upstream snapshot was asked
+	///   for.
 	/// - Throws: The 1st error thrown by an upstream snapshot.
 	func value(forKey key: AbsoluteConfigKey, type: ConfigType) throws -> LookupResult {
 		try cascadingValue(of: cascadingLookups(forKey: key, upstreams: provider.upstreams)) { lookup in
-			try snapshots[lookup.upstreamIndex].value(forKey: lookup.key, type: type)
+			// Names the upstream provider, not its snapshot, like a lookup of the
+			// provider
+			try snapshots[lookup.upstreamIndex]
+				.value(forKey: lookup.key, type: type)
+				.annotated(with: lookup, providerName: provider.upstreams[lookup.upstreamIndex].provider.providerName)
 		}
 	}
 }

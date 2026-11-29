@@ -26,7 +26,7 @@ struct CascadingProviderTests {
 			),
 		).value(forKey: ["a", "b", "setting"], type: .string)
 		#expect(result.value?.content == "specific")
-		#expect(result.encodedKey == "a.b.setting")
+		#expect(result.encodedKey == "providers[0]: InMemoryProvider[]: a.b.setting as a.b.setting")
 	}
 
 	@available(Configuration 1.0, *)
@@ -38,11 +38,11 @@ struct CascadingProviderTests {
 
 		let middleResult = try provider.value(forKey: ["a", "b", "c", "setting"], type: .string)
 		#expect(middleResult.value?.content == "middle")
-		#expect(middleResult.encodedKey == "a.setting")
+		#expect(middleResult.encodedKey == "providers[0]: InMemoryProvider[]: a.setting as a.setting")
 
 		let generalResult = try provider.value(forKey: ["x", "setting"], type: .string)
 		#expect(generalResult.value?.content == "general")
-		#expect(generalResult.encodedKey == "setting")
+		#expect(generalResult.encodedKey == "providers[0]: InMemoryProvider[]: setting as setting")
 	}
 
 	@available(Configuration 1.0, *)
@@ -53,7 +53,7 @@ struct CascadingProviderTests {
 		let provider = CascadingProvider(providers: .init(InMemoryProvider(values: ["b.setting": "unrelated"])))
 		let result = try provider.value(forKey: ["a", "b", "setting"], type: .string)
 		#expect(result.value == nil)
-		#expect(result.encodedKey == "a.b.setting")
+		#expect(result.encodedKey == "providers[0]: InMemoryProvider[]: a.b.setting as a.b.setting")
 	}
 
 	@available(Configuration 1.0, *)
@@ -74,6 +74,31 @@ struct CascadingProviderTests {
 			.init(InMemoryProvider(name: "2nd", values: ["setting": "2nd"])),
 		).value(forKey: ["a", "setting"], type: .string)
 		#expect(result.value?.content == "1st")
+	}
+
+	@available(Configuration 1.0, *)
+	@Test
+	func `get value encoded key names upstream provider of same type & cascaded key`() throws {
+		let result = try CascadingProvider(
+			providers: .init(InMemoryProvider(name: "1st", values: [:])),
+			.init(InMemoryProvider(name: "2nd", values: ["tool.a.setting": "2nd"]), baseScope: ["tool"]),
+		).value(forKey: ["a", "b", "setting"], type: .string)
+		#expect(result.encodedKey == "providers[1]: InMemoryProvider[2nd]: tool.a.setting as tool.a.setting")
+	}
+
+	@available(Configuration 1.0, *)
+	@Test
+	func `get value encoded key names each level of nested providers`() throws {
+		let result = try CascadingProvider(
+			providers: .init(InMemoryProvider(name: "1st", values: [:])),
+			.init(CascadingProvider(providers: .init(InMemoryProvider(name: "inner", values: ["setting": "inner"])))),
+		).value(forKey: ["a", "setting"], type: .string)
+		#expect(
+			result.encodedKey == """
+				providers[1]: CascadingProvider[providers: InMemoryProvider[inner]]: a.setting \
+				as providers[0]: InMemoryProvider[inner]: setting as setting
+				""",
+		)
 	}
 
 	@available(Configuration 1.0, *)
@@ -141,7 +166,7 @@ struct CascadingProviderTests {
 			var iterator = updates.makeAsyncIterator()
 			let result = try await iterator.next(isolation: #isolation)?.get()
 			#expect(result?.value == nil)
-			#expect(result?.encodedKey == "a.setting")
+			#expect(result?.encodedKey == "providers[0]: InMemoryProvider[1st]: a.setting as a.setting")
 		}
 	}
 
@@ -161,7 +186,7 @@ struct CascadingProviderTests {
 		let result = try await CascadingProvider(providers: .init(InMemoryProvider(values: ["setting": "general"])))
 			.fetchValue(forKey: .init(["a", "b", "setting"], context: .cascadeScopeFloor(1)), type: .string)
 		#expect(result.value == nil)
-		#expect(result.encodedKey == "a.b.setting")
+		#expect(result.encodedKey == "providers[0]: InMemoryProvider[]: a.b.setting as a.b.setting")
 	}
 
 	@available(Configuration 1.0, *)
@@ -198,11 +223,11 @@ struct CascadingProviderTests {
 
 		let specificResult = try await provider.fetchValue(forKey: ["a", "b", "setting"], type: .string)
 		#expect(specificResult.value?.content == "2nd specific")
-		#expect(specificResult.encodedKey == "a.setting")
+		#expect(specificResult.encodedKey == "providers[1]: InMemoryProvider[2nd]: a.setting as a.setting")
 
 		let absentResult = try await provider.fetchValue(forKey: ["a", "other"], type: .string)
 		#expect(absentResult.value == nil)
-		#expect(absentResult.encodedKey == "a.other")
+		#expect(absentResult.encodedKey == "providers[0]: InMemoryProvider[1st]: a.other as a.other")
 	}
 
 	@available(Configuration 1.0, *)

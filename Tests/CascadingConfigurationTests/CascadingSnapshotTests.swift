@@ -27,6 +27,15 @@ struct CascadingSnapshotTests {
 
 	@available(Configuration 1.0, *)
 	@Test
+	func `snapshot encoded key names upstream provider, not upstream snapshot`() throws {
+		let result = try CascadingProvider(providers: .init(RenamedSnapshotProvider()))
+			.snapshot()
+			.value(forKey: ["setting"], type: .string)
+		#expect(result.encodedKey == "providers[0]: RenamedSnapshotProvider: setting as setting")
+	}
+
+	@available(Configuration 1.0, *)
+	@Test
 	func `snapshot provider name matches provider name even if an upstream snapshot has another name`() {
 		let provider = CascadingProvider(providers: .init(RenamedSnapshotProvider()))
 		#expect(provider.snapshot().providerName == provider.providerName)
@@ -40,7 +49,7 @@ struct CascadingSnapshotTests {
 			.snapshot()
 			.value(forKey: ["install", "limit"], type: .string)
 		#expect(result.value == nil)
-		#expect(result.encodedKey == "tool.install.limit")
+		#expect(result.encodedKey == "providers[0]: KeyRecordingProvider: tool.install.limit as tool.install.limit")
 		#expect(recorder.keys == ["tool.install.limit", "install.limit", "tool.limit", "limit"])
 	}
 

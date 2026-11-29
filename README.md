@@ -56,6 +56,15 @@ upstream provider whose floors (see [Limiting the
 Cascade](#limiting-the-cascade)) allow its shorter key, in the order in which
 they were provided, before the next step.
 
+The encoded key of a lookup's result also names its upstream provider (by index
+& name) & the key that the upstream provider was asked for, so that, e.g., an
+`AccessReporter` reports which key of which upstream provider supplied each
+value:
+
+```text
+providers[0]: EnvironmentVariablesProvider: tool.install.limit as TOOL_INSTALL_LIMIT
+```
+
 ### Base Scopes
 
 An upstream provider can have a base scope (e.g., `["tool"]`): scopes that are
