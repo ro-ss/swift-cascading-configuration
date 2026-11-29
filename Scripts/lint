@@ -153,6 +153,44 @@ for script in "${script_files[@]}"; do
 	((exit_status |= ${?}))
 done
 
+print_section '🗂​ Swift File Names'
+# Each Swift file named X+Y.swift that declares a type named Y, which needs a file named after its qualified name (e.g.,
+# X.Y.swift), or whose Y is not spelled exactly as the only nonprivate member that the file adds, iff Y names it (e.g.,
+# ConfigProvider+ignoringCascadeContext.swift), per .claude/rules/swift.md "File Naming", matching each member of an
+# extension at 1 level of indentation
+readonly -a extension_swift_files=("${(@M)swift_files:#*+*.swift}")
+for file in "${extension_swift_files[@]}"; do
+	extended_type="${${file:t:r}%%+*}"
+	suffix="${${file:t:r}#*+}"
+	member="${(L)suffix[1]}${suffix[2,-1]}"
+	type_regex="^[[:blank:]]?([a-z]+[[:blank:]]+)*(actor|class|enum|protocol|struct|typealias)[[:blank:]]+${suffix}"
+	# The name of each member that is neither private itself nor in a private extension
+	# shellcheck disable=SC2206
+	nonprivate_members=(
+		${(f)"$(
+			awk '
+				/^[[:alpha:]@]/ { is_private_scope = /(^|[[:blank:]])(fileprivate|private)[[:blank:]]/ }
+				/^[[:blank:]][a-z]/ && !is_private_scope && !/(fileprivate|private)[[:blank:]]/\
+					&& match($0, /^[[:blank:]]([a-z]+[[:blank:]]+)*(func|let|var)[[:blank:]]+[[:alnum:]_]+/) {
+					name = substr($0, RSTART, RLENGTH)
+					sub(/.*[[:blank:]]/, "", name)
+					print name
+				}
+			' "${file}"
+		)"}
+	)
+	if grep -qE "${type_regex}([^[:alnum:]_]|\$)" -- "${file}"; then
+		print_error '%s declares %s, so name it after the qualified name of %s' "${file}" "${suffix}" "${suffix}"
+		((exit_status |= 1))
+	elif [[ "${suffix}" != "${member}" && "${nonprivate_members[*]}" == "${member}" ]]; then
+		print_error '%s adds only %s, so name it %s+%s.swift' "${file}" "${member}" "${extended_type}" "${member}"
+		((exit_status |= 1))
+	elif [[ "${suffix}" == [[:lower:]]* && "${nonprivate_members[*]}" != "${suffix}" ]]; then
+		print_error '%s does not add exactly 1 nonprivate member, %s, so capitalize it' "${file}" "${suffix}"
+		((exit_status |= 1))
+	fi
+done
+
 print_section '📜 Script Conventions'
 # Reports each violation of .claude/rules/scripting.md that no other linter detects
 # shellcheck disable=SC2016

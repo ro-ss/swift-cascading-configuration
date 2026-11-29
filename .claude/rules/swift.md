@@ -221,9 +221,11 @@ can change the concrete type without breaking callers.
 - Name a file that declares a nested type after the type's qualified name (e.g.,
   `CascadingProvider.CascadeScopeFloor.swift`), reserving `+` for a file that
   adds members or conformances to an existing type
-- Spell the part of a file name after `+` exactly as the 1 member that the file
-  adds, iff it adds 1 (e.g., `ConfigProvider+ignoringCascadeContext.swift`),
-  else in upper camel case (e.g., `Foo+Codable.swift`)
+- Spell the part of a file name after `+` exactly as the only nonprivate member
+  that the file adds, iff that part names that member (e.g.,
+  `ConfigProvider+ignoringCascadeContext.swift`), else in upper camel case
+  (e.g., `Foo+CustomStringConvertible.swift`, even if it adds only
+  `description`)
 
 ## Testing
 
