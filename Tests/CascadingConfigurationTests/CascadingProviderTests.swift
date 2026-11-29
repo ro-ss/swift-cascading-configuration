@@ -78,7 +78,7 @@ struct CascadingProviderTests {
 
 	@available(Configuration 1.0, *)
 	@Test
-	func `get value error halts cascading`() throws {
+	func `get value error halts cascading`() {
 		let recorder = KeyRecordingProvider()
 		#expect(throws: FailingProvider.TestError.self) {
 			try CascadingProvider(
