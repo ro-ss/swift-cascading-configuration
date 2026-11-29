@@ -89,3 +89,26 @@ func cascadingValue<LookUpError: Error>(
 	}
 	return result.value == nil ? firstResult : result
 }
+
+/// Resolves a value by trying every asynchronous lookup, in order.
+/// - Parameters:
+///   - lookups: The lookups to try, in order. Must not be empty.
+///   - lookUp: A closure that runs a lookup.
+/// - Returns: The 1st non-nil lookup result, or the result of the 1st lookup if
+///   no lookup finds a value.
+/// - Throws: The 1st error thrown by the closure.
+@available(Configuration 1.0, *)
+func cascadingValue<LookUpError: Error>(
+	of lookups: [CascadingLookup],
+	lookUp: (_ lookup: CascadingLookup) async throws(LookUpError) -> LookupResult,
+) async throws(LookUpError) -> LookupResult {
+	var lookups = lookups[...]
+	// There is at least 1 upstream provider, and each one is asked for at least 1
+	// key
+	let firstResult = try await lookUp(lookups.removeFirst())
+	var result = firstResult
+	while result.value == nil, let lookup = lookups.popFirst() {
+		result = try await lookUp(lookup)
+	}
+	return result.value == nil ? firstResult : result
+}

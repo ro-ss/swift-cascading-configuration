@@ -174,18 +174,9 @@ extension CascadingProvider: ConfigProvider {
 	}
 
 	public func fetchValue(forKey key: AbsoluteConfigKey, type: ConfigType) async throws -> LookupResult {
-		var lookups = cascadingLookups(forKey: key, upstreams: upstreams)[...]
-		// `upstreams` is never empty, and each upstream provider is asked for at
-		// least 1 key
-		let firstLookup = lookups.removeFirst()
-		let firstResult = try await upstreams[firstLookup.upstreamIndex]
-			.provider
-			.fetchValue(forKey: firstLookup.key, type: type)
-		var result = firstResult
-		while result.value == nil, let lookup = lookups.popFirst() {
-			result = try await upstreams[lookup.upstreamIndex].provider.fetchValue(forKey: lookup.key, type: type)
+		try await cascadingValue(of: cascadingLookups(forKey: key, upstreams: upstreams)) { lookup in
+			try await upstreams[lookup.upstreamIndex].provider.fetchValue(forKey: lookup.key, type: type)
 		}
-		return result.value == nil ? firstResult : result
 	}
 
 	public func watchValue<Return: ~Copyable>(
