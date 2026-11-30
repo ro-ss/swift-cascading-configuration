@@ -10,8 +10,8 @@ public import Configuration
 
 @available(Configuration 1.0, *)
 public extension ConfigProvider {
-	/// Creates a new configuration provider that removes the cascade context from
-	/// the context of each key before a lookup.
+	/// Returns a configuration provider that removes the cascade context from the
+	/// context of each key before a lookup.
 	///
 	/// The cascade context (the cascade scope floor, the base scope cascade scope
 	/// floor & the base scope) is only meaningful to ``CascadingProvider``, which
@@ -45,8 +45,8 @@ public extension ConfigProvider {
 	/// one, so that an access report names this provider, not the removal.
 	///
 	/// - Returns: A provider that removes the cascade context from the context of
-	///   each key.
+	///   each key: this provider, if this method returned it, else a new one.
 	func ignoringCascadeContext() -> some ConfigProvider {
-		CascadeContextIgnoringProvider(upstream: self)
+		self as? CascadeContextIgnoringProvider ?? .init(upstream: self)
 	}
 }

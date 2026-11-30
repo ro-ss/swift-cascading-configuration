@@ -11,9 +11,12 @@ import Configuration
 /// A provider that removes the cascade context from the context of each key
 /// before its upstream provider looks it up.
 @available(Configuration 1.0, *)
-struct CascadeContextIgnoringProvider<Upstream: ConfigProvider> {
+struct CascadeContextIgnoringProvider {
 	/// The provider that looks up each key without its cascade context.
-	let upstream: Upstream
+	///
+	/// An existential, so that `ignoringCascadeContext()` can cast to this type
+	/// without naming the type of its upstream provider.
+	let upstream: any ConfigProvider
 }
 
 @available(Configuration 1.0, *)
