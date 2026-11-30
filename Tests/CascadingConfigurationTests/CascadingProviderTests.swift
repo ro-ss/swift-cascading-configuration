@@ -520,5 +520,14 @@ struct CascadingProviderTests {
 			_ = CascadingProvider.UpstreamProvider(provider)
 		}
 	}
+
+	@available(*, deprecated, message: "Calls the deprecated initializer of a CascadingProvider")
+	@available(Configuration 1.0, *)
+	@Test
+	func `deprecated cascading upstream provider fails`() async {
+		await #expect(processExitsWith: .failure) {
+			_ = CascadingProvider.UpstreamProvider(CascadingProvider(providers: .init(InMemoryProvider(values: [:]))))
+		}
+	}
 	#endif
 }
