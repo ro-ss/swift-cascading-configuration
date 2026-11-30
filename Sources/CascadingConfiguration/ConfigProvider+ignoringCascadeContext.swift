@@ -23,9 +23,11 @@ public extension ConfigProvider {
 	///
 	/// Apply this method to every provider that you combine with a
 	/// ``CascadingProvider`` without passing it to that ``CascadingProvider``
-	/// (except another ``CascadingProvider``, which would then ignore the cascade
-	/// context), even one that ignores the context today, so that lookups keep
-	/// working if the provider starts to use the context:
+	/// (except another ``CascadingProvider`` or a provider that wraps one, which
+	/// would then ignore the cascade context), even one that ignores the context
+	/// today, so that lookups keep working if the provider starts to use the
+	/// context (``ConfigProvider/ignoringCascadeContextUnlessCascading`` applies
+	/// this method only where it is needed):
 	///
 	/// ```swift
 	/// let config = ConfigReader(

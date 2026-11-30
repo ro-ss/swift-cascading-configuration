@@ -17,6 +17,8 @@ specific keys when its upstream providers have no value for the requested key
 
 - ``CascadingProvider``
 - ``ConfigProvider/ignoringCascadeContext()``
+- ``ConfigProvider/ignoringCascadeContextUnlessCascading``
+- ``ConfigProvider/passingCascadeContext()``
 
 ### Swift Configuration
 

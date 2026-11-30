@@ -24,3 +24,5 @@
 ### Ignoring the cascade context
 
 - ``ConfigProvider/ignoringCascadeContext()``
+- ``ConfigProvider/ignoringCascadeContextUnlessCascading``
+- ``ConfigProvider/passingCascadeContext()``

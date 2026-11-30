@@ -124,9 +124,14 @@ public import Configuration
 /// `CascadingProvider` removes every entry of the cascade context (the floors &
 /// the base scope) from the context before it queries its upstream providers.
 /// Wrap each other provider in the same ``ConfigReader`` (except another
-/// `CascadingProvider`, which would then ignore the cascade context) using
-/// ``ConfigProvider/ignoringCascadeContext()``, so that the cascade context
-/// cannot affect its lookups.
+/// `CascadingProvider` or a provider that wraps one, which would then ignore
+/// the cascade context) using ``ConfigProvider/ignoringCascadeContext()``, so
+/// that the cascade context cannot affect its lookups.
+/// ``ConfigProvider/ignoringCascadeContextUnlessCascading`` wraps each provider
+/// that needs it (e.g.,
+/// `providers.map(\.ignoringCascadeContextUnlessCascading)`), once
+/// ``ConfigProvider/passingCascadeContext()`` marks each provider that wraps a
+/// `CascadingProvider`.
 ///
 /// ## Combining with other providers
 ///

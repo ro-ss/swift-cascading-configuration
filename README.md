@@ -134,6 +134,17 @@ let config = ConfigReader(
 )
 ```
 
+`ignoringCascadeContextUnlessCascading` wraps each provider that needs it, once
+`passingCascadeContext()` marks each provider that wraps a `CascadingProvider`:
+
+```swift
+let providers: [any ConfigProvider] = [
+    CommandLineArgumentsProvider(),
+    CascadingProvider(providers: .init(env), .init(userFile)).prefixKeys(with: "tool").passingCascadeContext(),
+]
+let config = ConfigReader(providers: providers.map(\.ignoringCascadeContextUnlessCascading))
+```
+
 `CommandLineArgumentsProvider` needs the `CommandLineArguments` trait of Swift
 Configuration (see [Traits](#traits)).
 
