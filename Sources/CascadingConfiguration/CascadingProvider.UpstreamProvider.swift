@@ -14,7 +14,7 @@ public extension CascadingProvider {
 	/// floors.
 	struct UpstreamProvider: Sendable {
 		/// The provider to query, which cannot be a ``CascadingProvider``.
-		public var provider: any ConfigProvider
+		public let provider: any ConfigProvider
 
 		/// The scopes that are prepended to every key that the provider is asked
 		/// for (e.g., `["tool"]`), unless the key's context overrides them.
@@ -42,22 +42,28 @@ public extension CascadingProvider {
 		///     base scope that a key tried by the cascade keeps, if `baseScope` is
 		///     not empty & the cascade scope floor is `0`;
 		///     ``CascadeScopeFloor/noCascading`` keeps the whole base scope.
+		/// - Precondition: `provider` is not a ``CascadingProvider``, whose own
+		///   upstream providers can be listed instead.
 		public init(
 			_ provider: some ConfigProvider,
 			baseScope: [String] = [],
 			cascadeScopeFloor: CascadeScopeFloor = 0,
 			baseScopeCascadeScopeFloor: CascadeScopeFloor = .noCascading,
 		) {
+			precondition(
+				!(provider is CascadingProvider),
+				"An upstream provider cannot be a CascadingProvider, whose own upstream providers can be listed instead",
+			)
 			self.provider = provider
 			self.baseScope = baseScope
 			self.cascadeScopeFloor = cascadeScopeFloor
 			self.baseScopeCascadeScopeFloor = baseScopeCascadeScopeFloor
 		}
 
-		/// Warns at compile time that an upstream provider cannot be a
+		/// Always fails a precondition, because an upstream provider cannot be a
 		/// ``CascadingProvider``, whose own upstream providers can be listed
-		/// instead; ``CascadingProvider/init(providers:)`` enforces this at run
-		/// time.
+		/// instead; this initializer is deprecated, so that each call to it warns
+		/// at compile time.
 		///
 		/// - Parameters:
 		///   - provider: The provider to query.
@@ -81,7 +87,8 @@ public extension CascadingProvider {
 			baseScopeCascadeScopeFloor: CascadeScopeFloor = .noCascading,
 		) {
 			// An explicit type, unlike `as any ConfigProvider`, lets the call open
-			// the existential, so that it calls the generic initializer, not this one
+			// the existential, so that it calls the generic initializer, which fails
+			// its precondition, not this one
 			let provider: any ConfigProvider = provider
 			self.init(
 				provider,

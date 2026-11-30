@@ -517,7 +517,7 @@ struct CascadingProviderTests {
 		await #expect(processExitsWith: .failure) {
 			// Avoids the deprecated initializer that warns of a CascadingProvider
 			let provider = CascadingProvider(providers: .init(InMemoryProvider(values: [:]))) as any ConfigProvider
-			_ = CascadingProvider(providers: .init(provider))
+			_ = CascadingProvider.UpstreamProvider(provider)
 		}
 	}
 	#endif

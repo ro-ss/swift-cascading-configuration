@@ -167,14 +167,9 @@ public struct CascadingProvider: Sendable {
 	///
 	/// - Parameter providers: The upstream providers in precedence order (the 1st
 	///   provider has the highest precedence for any single key).
-	/// - Precondition: `providers` must not be empty, and no upstream provider
-	///   may be a `CascadingProvider`.
+	/// - Precondition: `providers` must not be empty.
 	public init(providers: [UpstreamProvider]) {
 		precondition(!providers.isEmpty, "CascadingProvider requires at least 1 upstream provider")
-		precondition(
-			!providers.contains { $0.provider is Self },
-			"An upstream provider cannot be a CascadingProvider, whose own upstream providers can be listed instead",
-		)
 		upstreams = providers
 	}
 
@@ -185,7 +180,6 @@ public struct CascadingProvider: Sendable {
 	///   - provider: The upstream provider that has the highest precedence for
 	///     any single key.
 	///   - otherProviders: The other upstream providers, in precedence order.
-	/// - Precondition: No upstream provider may be a `CascadingProvider`.
 	public init(providers provider: UpstreamProvider, _ otherProviders: UpstreamProvider...) {
 		self.init(providers: [provider] + otherProviders)
 	}
