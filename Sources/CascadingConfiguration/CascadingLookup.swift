@@ -73,8 +73,8 @@ func cascadingLookups(
 /// - Parameters:
 ///   - lookups: The lookups to try, in order. Must not be empty.
 ///   - lookUp: A closure that runs a lookup.
-/// - Returns: The 1st non-nil lookup result, or the result of the 1st lookup if
-///   no lookup finds a value.
+/// - Returns: The 1st lookup result that has a value, or the result of the 1st
+///   lookup if no lookup finds a value.
 /// - Throws: The 1st error thrown by the closure.
 @available(Configuration 1.0, *)
 func cascadingValue<LookUpError: Error>(
@@ -98,8 +98,8 @@ func cascadingValue<LookUpError: Error>(
 /// - Parameters:
 ///   - lookups: The lookups to try, in order. Must not be empty.
 ///   - lookUp: A closure that runs a lookup.
-/// - Returns: The 1st non-nil lookup result, or the result of the 1st lookup if
-///   no lookup finds a value.
+/// - Returns: The 1st lookup result that has a value, or the result of the 1st
+///   lookup if no lookup finds a value.
 /// - Throws: The 1st error thrown by the closure.
 @available(Configuration 1.0, *)
 func cascadingValue<LookUpError: Error>(
