@@ -54,6 +54,24 @@ custom_rules:
     regex: '///[ \t](?![-\s])[^\n]*\n[ \t]*///[ \t]+- [A-Z][A-Za-z]*(?: [^\s:]+)?:'
     match_kinds: [doccomment, doccomment.field, comment.url]
     message: Precede the 1st callout (e.g., `- Parameters:`) of a DocC (`///`) comment with a blank `///` line
+  unlinked_swift_configuration_symbol:
+    name: Unlinked Swift Configuration Symbol
+    # Matches each type that `CascadingConfiguration.md` lists & each requirement of `ConfigProvider`
+    regex: |-
+      (?x)///[^\n]*(?<!`)`(?:
+        (?:
+          AbsoluteConfigKey|AccessEvent|AccessReporter|BroadcastingAccessReporter|ConfigBytesFromBase64StringDecoder
+          |ConfigBytesFromHexStringDecoder|ConfigBytesFromStringDecoder|ConfigContent|ConfigContextValue|ConfigKey
+          |ConfigProvider|ConfigReader|ConfigSnapshot|ConfigSnapshotReader|ConfigType|ConfigUpdatesAsyncSequence
+          |ConfigValue|DirectoryFilesProvider|EnvironmentVariablesProvider|ExpressibleByConfigInt
+          |ExpressibleByConfigString|FileAccessLogger|FileConfigSnapshot|FileParsingOptions|FileProvider
+          |InMemoryProvider|KeyMappingProvider|LookupResult|MutableInMemoryProvider|SecretsSpecifier
+        )\b
+        |providerName\b
+        |(?:value|fetchValue|watchValue|snapshot|watchSnapshot)\(
+      )[^`\n]*`(?!`)
+    match_kinds: [doccomment, doccomment.field]
+    message: Link each Swift Configuration symbol in a DocC (`///`) comment (e.g., ``` ``ConfigReader`` ```)
   one_line_closure_shorthand_arguments:
     name: 1-Line Closure Shorthand Arguments
     regex: \{ *[a-z][A-Za-z0-9_]*( *, *[a-z][A-Za-z0-9_]*)* in [^{}\n]*(\{[^{}\n]*\}[^{}\n]*)*\}
