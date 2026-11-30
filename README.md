@@ -120,9 +120,10 @@ cascade finds no value.
 
 `CascadingProvider` removes the cascade context (the floors & the base scope)
 from the context of each key before it queries its upstream providers; wrap each
-other provider in the same `ConfigReader` (except another `CascadingProvider`,
-which would then ignore the cascade context) with `ignoringCascadeContext()`, so
-that the cascade context cannot affect its lookups:
+other provider in the same `ConfigReader` (except another `CascadingProvider` or
+a provider that wraps one, either of which would then ignore the cascade
+context) with `ignoringCascadeContext()`, so that the cascade context cannot
+affect its lookups:
 
 ```swift
 let config = ConfigReader(
