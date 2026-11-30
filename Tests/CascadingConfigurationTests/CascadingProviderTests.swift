@@ -469,9 +469,9 @@ struct CascadingProviderTests {
 				.init(InMemoryProvider(name: "2nd", values: [:]), baseScopeCascadeScopeFloor: 0),
 			).description == """
 				CascadingProvider[providers: \
-				UpstreamProvider[provider: InMemoryProvider[1st, 0 values], baseScope: ["org", "tool"], \
+				Upstream[provider: InMemoryProvider[1st, 0 values], baseScope: ["org", "tool"], \
 				cascadeScopeFloor: 1, baseScopeCascadeScopeFloor: noCascading], \
-				UpstreamProvider[provider: InMemoryProvider[2nd, 0 values], baseScope: [], \
+				Upstream[provider: InMemoryProvider[2nd, 0 values], baseScope: [], \
 				cascadeScopeFloor: 0, baseScopeCascadeScopeFloor: 0]]
 				""",
 		)
@@ -483,7 +483,7 @@ struct CascadingProviderTests {
 		#expect(
 			CascadingProvider(providers: .init(InMemoryProvider(name: "1st", values: [:]))).debugDescription == """
 				CascadingProvider[providers: \
-				UpstreamProvider[provider: InMemoryProvider[1st, 0 values: ], baseScope: [], \
+				Upstream[provider: InMemoryProvider[1st, 0 values: ], baseScope: [], \
 				cascadeScopeFloor: 0, baseScopeCascadeScopeFloor: noCascading]]
 				""",
 		)
@@ -492,8 +492,8 @@ struct CascadingProviderTests {
 	@available(Configuration 1.0, *)
 	@Test
 	func `variadic upstream providers keep their order`() {
-		let first = CascadingProvider.UpstreamProvider(InMemoryProvider(name: "1st", values: [:]))
-		let second = CascadingProvider.UpstreamProvider(InMemoryProvider(name: "2nd", values: [:]))
+		let first = CascadingProvider.Upstream(InMemoryProvider(name: "1st", values: [:]))
+		let second = CascadingProvider.Upstream(InMemoryProvider(name: "2nd", values: [:]))
 		#expect(
 			CascadingProvider(providers: first, second).description
 				== CascadingProvider(providers: [first, second]).description,
@@ -517,7 +517,7 @@ struct CascadingProviderTests {
 		await #expect(processExitsWith: .failure) {
 			// Avoids the deprecated initializer that warns of a CascadingProvider
 			let provider = CascadingProvider(providers: .init(InMemoryProvider(values: [:]))) as any ConfigProvider
-			_ = CascadingProvider.UpstreamProvider(provider)
+			_ = CascadingProvider.Upstream(provider)
 		}
 	}
 
@@ -526,7 +526,7 @@ struct CascadingProviderTests {
 	@Test
 	func `deprecated cascading upstream provider fails`() async {
 		await #expect(processExitsWith: .failure) {
-			_ = CascadingProvider.UpstreamProvider(CascadingProvider(providers: .init(InMemoryProvider(values: [:]))))
+			_ = CascadingProvider.Upstream(CascadingProvider(providers: .init(InMemoryProvider(values: [:]))))
 		}
 	}
 	#endif

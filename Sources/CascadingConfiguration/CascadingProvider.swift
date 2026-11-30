@@ -161,14 +161,14 @@ public import Configuration
 @available(Configuration 1.0, *)
 public struct CascadingProvider: Sendable {
 	/// The upstream providers, in precedence order.
-	let upstreams: [UpstreamProvider]
+	let upstreams: [Upstream]
 
 	/// Creates a new provider.
 	///
 	/// - Parameter providers: The upstream providers in precedence order (the 1st
 	///   provider has the highest precedence for any single key).
 	/// - Precondition: `providers` must not be empty.
-	public init(providers: [UpstreamProvider]) {
+	public init(providers: [Upstream]) {
 		precondition(!providers.isEmpty, "CascadingProvider requires at least 1 upstream provider")
 		upstreams = providers
 	}
@@ -180,7 +180,7 @@ public struct CascadingProvider: Sendable {
 	///   - provider: The upstream provider that has the highest precedence for
 	///     any single key.
 	///   - otherProviders: The other upstream providers, in precedence order.
-	public init(providers provider: UpstreamProvider, _ otherProviders: UpstreamProvider...) {
+	public init(providers provider: Upstream, _ otherProviders: Upstream...) {
 		self.init(providers: [provider] + otherProviders)
 	}
 }
@@ -285,7 +285,7 @@ extension CascadingProvider: CustomStringConvertible {
 	/// The description of each upstream provider, in precedence order, e.g.:
 	///
 	/// ```text
-	/// CascadingProvider[providers: UpstreamProvider[provider: …, baseScope: ["tool"], …], UpstreamProvider[…]]
+	/// CascadingProvider[providers: Upstream[provider: …, baseScope: ["tool"], …], Upstream[…]]
 	/// ```
 	public var description: String {
 		"CascadingProvider[providers: \(upstreams.map(\.description).joined(separator: ", "))]"

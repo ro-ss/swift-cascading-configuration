@@ -29,10 +29,7 @@ typealias CascadingLookup = (upstreamIndex: Int, key: AbsoluteConfigKey)
 ///   - upstreams: The upstream providers, in precedence order.
 /// - Returns: Every key to try, each with the index of its upstream provider.
 @available(Configuration 1.0, *)
-func cascadingLookups(
-	forKey key: AbsoluteConfigKey,
-	upstreams: [CascadingProvider.UpstreamProvider],
-) -> [CascadingLookup] {
+func cascadingLookups(forKey key: AbsoluteConfigKey, upstreams: [CascadingProvider.Upstream]) -> [CascadingLookup] {
 	var context = key.context
 	let cascadeContext = CascadingProvider.removeCascadeContext(from: &context)
 	// The last component (none for an empty key), which the cascade never removes

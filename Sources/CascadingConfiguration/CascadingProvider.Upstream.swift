@@ -1,5 +1,5 @@
 //
-// CascadingProvider.UpstreamProvider.swift
+// CascadingProvider.Upstream.swift
 // swift-cascading-configuration
 //
 // Copyright © 2026 Ross Goldberg
@@ -12,7 +12,7 @@ public import Configuration
 public extension CascadingProvider {
 	/// An upstream provider of a cascading provider, with its own base scope &
 	/// floors.
-	struct UpstreamProvider: Sendable {
+	struct Upstream: Sendable {
 		/// The provider to query, which cannot be a ``CascadingProvider``.
 		public let provider: any ConfigProvider
 
@@ -101,11 +101,11 @@ public extension CascadingProvider {
 }
 
 @available(Configuration 1.0, *)
-extension CascadingProvider.UpstreamProvider: CustomStringConvertible {
+extension CascadingProvider.Upstream: CustomStringConvertible {
 	/// The description of the provider, the base scope & the floors, e.g.:
 	///
 	/// ```text
-	/// UpstreamProvider[provider: …, baseScope: ["tool"], cascadeScopeFloor: 0, baseScopeCascadeScopeFloor: noCascading]
+	/// Upstream[provider: …, baseScope: ["tool"], cascadeScopeFloor: 0, baseScopeCascadeScopeFloor: noCascading]
 	/// ```
 	public var description: String {
 		description(withProvider: .init(describing: provider))
@@ -113,7 +113,7 @@ extension CascadingProvider.UpstreamProvider: CustomStringConvertible {
 }
 
 @available(Configuration 1.0, *)
-extension CascadingProvider.UpstreamProvider: CustomDebugStringConvertible {
+extension CascadingProvider.Upstream: CustomDebugStringConvertible {
 	/// The debug description of the provider, the base scope & the floors.
 	public var debugDescription: String {
 		description(withProvider: .init(reflecting: provider))
@@ -121,12 +121,12 @@ extension CascadingProvider.UpstreamProvider: CustomDebugStringConvertible {
 }
 
 @available(Configuration 1.0, *)
-private extension CascadingProvider.UpstreamProvider {
+private extension CascadingProvider.Upstream {
 	/// Returns the description of this upstream provider, whose provider has the
 	/// description `providerDescription`.
 	func description(withProvider providerDescription: String) -> String {
 		"""
-		UpstreamProvider[provider: \(providerDescription), baseScope: \(baseScope), \
+		Upstream[provider: \(providerDescription), baseScope: \(baseScope), \
 		cascadeScopeFloor: \(cascadeScopeFloor), baseScopeCascadeScopeFloor: \(baseScopeCascadeScopeFloor)]
 		"""
 	}

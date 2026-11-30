@@ -6,7 +6,7 @@
 
 - ``init(providers:)``
 - ``init(providers:_:)``
-- ``UpstreamProvider``
+- ``Upstream``
 
 ### Setting cascade scope floors
 
