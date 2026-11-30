@@ -177,6 +177,11 @@ public struct CascadingProvider: Sendable {
 
 @available(Configuration 1.0, *)
 extension CascadingProvider: ConfigProvider {
+	/// The name of each upstream provider, in precedence order, e.g.:
+	///
+	/// ```text
+	/// CascadingProvider[providers: InMemoryProvider[1st], InMemoryProvider[2nd]]
+	/// ```
 	public var providerName: String {
 		"CascadingProvider[providers: \(upstreams.map(\.provider.providerName).joined(separator: ", "))]"
 	}
@@ -265,6 +270,11 @@ extension CascadingProvider: ConfigProvider {
 
 @available(Configuration 1.0, *)
 extension CascadingProvider: CustomStringConvertible {
+	/// The description of each upstream provider, in precedence order, e.g.:
+	///
+	/// ```text
+	/// CascadingProvider[providers: UpstreamProvider[provider: …, baseScope: ["tool"], …], UpstreamProvider[…]]
+	/// ```
 	public var description: String {
 		"CascadingProvider[providers: \(upstreams.map(\.description).joined(separator: ", "))]"
 	}
@@ -272,6 +282,7 @@ extension CascadingProvider: CustomStringConvertible {
 
 @available(Configuration 1.0, *)
 extension CascadingProvider: CustomDebugStringConvertible {
+	/// The debug description of each upstream provider, in precedence order.
 	public var debugDescription: String {
 		"CascadingProvider[providers: \(upstreams.map(\.debugDescription).joined(separator: ", "))]"
 	}
