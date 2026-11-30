@@ -88,10 +88,13 @@ struct CascadingProviderTests {
 
 	@available(Configuration 1.0, *)
 	@Test
-	func `get value encoded key names each level of nested providers`() throws {
+	func `get value encoded key names each level of wrapped cascading providers`() throws {
 		let result = try CascadingProvider(
 			providers: .init(InMemoryProvider(name: "1st", values: [:])),
-			.init(CascadingProvider(providers: .init(InMemoryProvider(name: "inner", values: ["setting": "inner"])))),
+			.init(
+				CascadingProvider(providers: .init(InMemoryProvider(name: "inner", values: ["setting": "inner"])))
+					.ignoringCascadeContext(),
+			),
 		).value(forKey: ["a", "setting"], type: .string)
 		#expect(
 			result.encodedKey == """
@@ -505,6 +508,16 @@ struct CascadingProviderTests {
 	func `no upstream providers fails`() async {
 		await #expect(processExitsWith: .failure) {
 			_ = CascadingProvider(providers: [])
+		}
+	}
+
+	@available(Configuration 1.0, *)
+	@Test
+	func `cascading upstream provider fails`() async {
+		await #expect(processExitsWith: .failure) {
+			// Avoids the deprecated initializer that warns of a CascadingProvider
+			let provider = CascadingProvider(providers: .init(InMemoryProvider(values: [:]))) as any ConfigProvider
+			_ = CascadingProvider(providers: .init(provider))
 		}
 	}
 	#endif
