@@ -16,7 +16,8 @@ change, so that `Scripts/check` catches each recurrence.
 
 Never make a change that the `Rejected Changes` section of a rule file lists;
 record each rejected change, with its reason, in that section of the rule file
-whose `paths` match the files that the change would touch.
+whose `paths` match the files that the change would touch, adding the section,
+or a rule file, if none exists.
 
 Before changing anything, check its history (e.g., `git log -S`), so that no
 change reverts an earlier one, unless the change says why the earlier one was
