@@ -9,4 +9,4 @@ level: error
 nonword: true
 tokens:
 # Even across a line break, except in 'non-nil', which Swift's documentation writes
-- \b[Nn]on(?:\s+(?:/+\s*)?|-(?!nil\b))(?=[a-z])
+- \b[Nn]on(?:\s+(?:[#/]+\s*)?|-(?!nil\b))(?=[a-z])

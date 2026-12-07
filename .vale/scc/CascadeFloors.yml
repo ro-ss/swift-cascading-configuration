@@ -9,4 +9,4 @@ level: error
 ignorecase: true
 tokens:
 # Even across a line break
-- cascade\s+(?:/+\s*)?scope\s+(?:/+\s*)?floors?
+- cascade\s+(?:[#/]+\s*)?scope\s+(?:[#/]+\s*)?floors?

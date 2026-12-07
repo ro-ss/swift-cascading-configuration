@@ -10,4 +10,4 @@ ignorecase: true
 nonword: true
 tokens:
 # Even across a line break
-- \bif\s+(?:/+\s*)?(?:and|&)\s+(?:/+\s*)?only\s+(?:/+\s*)?if\b
+- \bif\s+(?:[#/]+\s*)?(?:and|&)\s+(?:[#/]+\s*)?only\s+(?:[#/]+\s*)?if\b

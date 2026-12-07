@@ -9,8 +9,8 @@ level: error
 ignorecase: true
 tokens:
 # Even across a line break
-- (?:fewer|innermost|leading|more|no|other)\s+(?:/+\s*)?scopes
-- number\s+(?:/+\s*)?of\s+(?:/+\s*)?scopes
-- scopes\s+(?:/+\s*)?that\s+(?:/+\s*)?are\s+(?:/+\s*)?prepended
+- (?:fewer|innermost|leading|more|no|other)\s+(?:[#/]+\s*)?scopes
+- number\s+(?:[#/]+\s*)?of\s+(?:[#/]+\s*)?scopes
+- scopes\s+(?:[#/]+\s*)?that\s+(?:[#/]+\s*)?are\s+(?:[#/]+\s*)?prepended
 # A single scope component (e.g., '1 more scope'), never a scope context, even across a line break
-- (?:as\s+(?:/+\s*)?a|innermost|more|other)\s+(?:/+\s*)?scope\b(?!\s+(?:/+\s*)?(?:component|context))
+- (?:as\s+(?:[#/]+\s*)?a|innermost|more|other)\s+(?:[#/]+\s*)?scope\b(?!\s+(?:[#/]+\s*)?(?:component|context))

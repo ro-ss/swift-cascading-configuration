@@ -9,4 +9,4 @@ level: error
 ignorecase: true
 tokens:
 # Even across a line break
-- components?\s+(?:/+\s*)?of\s+(?:/+\s*)?(?:a|its|the)\s+(?:/+\s*)?base\s+(?:/+\s*)?scope\b
+- components?\s+(?:[#/]+\s*)?of\s+(?:[#/]+\s*)?(?:a|its|the)\s+(?:[#/]+\s*)?base\s+(?:[#/]+\s*)?scope\b
