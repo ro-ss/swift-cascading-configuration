@@ -38,7 +38,7 @@ where `main` is the trunk.
 - Write tests
   - If you need help with tests, feel free to open a PR, then ask for help
 - Write commit messages per the [project guidelines](CLAUDE.md#git-workflow)
-- Push your topic branch to your fork, then submit a pull request (PR)
+- Push your topic branch to your fork, then submit a PR
   - If your PR is not ready to be merged, create a draft PR
   - If your PR breaks the API intentionally, say so in its description, so that
     a maintainer labels it `breaking`
