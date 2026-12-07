@@ -325,6 +325,16 @@ readonly -a brewfile_formulae=(${${${(M)brewfile_lines:#brew *}#brew \"}%%\"*})
 # Each header line that records the version of such a formula's tool (e.g., # SwiftLint 0.65.1)
 # shellcheck disable=SC2034
 readonly brewfile_version_pattern="(#i)\\# (${(j:|:)brewfile_formulae}) <->.<->*"
+# Each formula's version, which its Brewfile comment records (e.g., 0.65.1 from brew "swiftlint" # 0.65.1)
+readonly -a brewfile_version_lines=("${(@M)brewfile_lines:#brew \"*\"*\# *}")
+typeset -A brewfile_versions=()
+for line in "${brewfile_version_lines[@]}"; do
+	formula="${${line#brew \"}%%\"*}"
+	brewfile_versions[${formula}]="${line##*\# }"
+done
+readonly -A brewfile_versions
+# Each URL that names a version of such a formula (e.g., v0.24.2 in .../markdownlint-cli2/v0.24.2/...)
+readonly brewfile_url_regex="/(${(j:|:)brewfile_formulae})/v?([0-9][^/]*)/"
 # Each script & config file starts with a header that names the file, then the project, each on its own comment line
 # shellcheck disable=SC2206
 readonly -aU header_files=(
@@ -343,6 +353,15 @@ for file in "${header_files[@]}"; do
 		print_error '%s records the version of a tool that Brewfile installs, which only Brewfile records' "${file}"
 		((exit_status |= 1))
 	fi
+	# Each header URL (e.g., a schema URL) that names a version of such a tool other than the one that Brewfile records
+	comment_lines=("${(@)file_lines[1,${file_lines[(i)^\#*]}-1]}")
+	for line in "${comment_lines[@]}"; do
+		if [[ "${line}" =~ ${brewfile_url_regex} && "${match[2]}" != "${brewfile_versions[${match[1]}]-}" ]]; then
+			print_error '%s names %s %s, not the version that Brewfile records (%s)'\
+				"${file}" "${match[1]}" "${match[2]}" "${brewfile_versions[${match[1]}]-none}"
+			((exit_status |= 1))
+		fi
+	done
 done
 
 print_section '📛 File Extensions'
