@@ -245,3 +245,14 @@ can change the concrete type without breaking callers.
   matching its name
 - Unwrap an optional in a test via `try #require(…)`, never `!`, so that a `nil`
   fails only that test, instead of crashing the whole test run
+
+## Rejected Changes
+
+- Building the keys of a cascading lookup lazily, which needs more than a
+  `.lazy`, because the gain (skipping the keys after the 1st that finds a value)
+  does not yet justify the complexity
+- Rejecting a `passingCascadeContext()` wrapper of a `CascadingProvider` as an
+  upstream provider, as `CascadingProvider.Upstream` rejects a bare
+  `CascadingProvider`, because the DocC of `CascadingProvider` already says to
+  avoid an upstream provider that wraps one & no check can detect every other
+  kind of wrapper

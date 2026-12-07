@@ -39,3 +39,20 @@ paths:
 - Never delete a valid public version tag (one with a trusted SSH signature that
   is on `main`, as `tag-pushed.yaml` checks); `release-cancel` retains local
   version tags, too
+
+## Rejected Changes
+
+- A check that each tool version that a `Brewfile` comment records matches the
+  installed version, because each records only the latest version known to work,
+  which a newer version need not break
+- A `timeout-minutes` for a workflow job, because a maintainer starts each rare
+  run & can cancel it
+- Pinning a tool that nightly CI runs (e.g., a Homebrew formula, Swiftly, or a
+  Swift container's patch version) to an exact version, because running the
+  latest one reveals each breaking release promptly; only what Dependabot
+  updates (e.g., an action) is pinned
+- Installing Swiftly via Homebrew in CI, because the unversioned `swiftly.pkg`
+  is already the latest one, needs no build & needs no Homebrew on an x86_64
+  runner
+- Testing Swift 6.3 on fewer macOS runners, because dropping its 3 jobs that do
+  not run on `macos-26` would save only about 5 minutes per run
