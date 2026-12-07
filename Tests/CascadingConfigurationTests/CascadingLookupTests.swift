@@ -218,16 +218,16 @@ struct CascadingLookupTests {
 
 	@available(Configuration 1.0, *)
 	@Test
-	func `cascading value stops at 1st value`() throws {
+	func `cascading value stops at 1st value`() async throws {
 		let recorder = KeyRecordingProvider()
-		let result = try CascadingProvider(
+		let provider = CascadingProvider(
 			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(values: ["a.setting": "specific"])),
 			.init(recorder),
 			.init(FailingProvider(failingKey: ["setting"])),
 		)
-		.value(forKey: ["a", "setting"], type: .string)
-		#expect(result.value?.content == "specific")
+		#expect(try provider.value(forKey: ["a", "setting"], type: .string).value?.content == "specific")
+		#expect(try await provider.fetchValue(forKey: ["a", "setting"], type: .string).value?.content == "specific")
 		#expect(recorder.keys.isEmpty)
 	}
 
