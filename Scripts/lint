@@ -455,6 +455,29 @@ if [[ -n "${unannotated_exits}" ]]; then
 	print_error 'Print an error annotation (e.g., ::error::…) before each exit 1 in a workflow'
 	((exit_status |= 1))
 fi
+# The minimum Swift Configuration version on Windows that ci.yaml tests (e.g., 1.3.0 from 'swift-configuration' =
+# [version]'1.3.0'), unless it is the one that README.md states (e.g., 1.3.0 from 1.0.2 (1.3.0 for Windows))
+readme="$(<README.md)"
+readonly readme
+ci_workflow="$(<.github/workflows/ci.yaml)"
+readonly ci_workflow
+readonly readme_windows_version_regex='\(([0-9.]+) for Windows\)'
+readme_windows_version=''
+if [[ "${readme}" =~ ${readme_windows_version_regex} ]]; then
+	readme_windows_version="${match[1]}"
+fi
+readonly readme_windows_version
+readonly ci_windows_version_regex="'swift-configuration' = \\[version\\]'([0-9.]+)'"
+ci_windows_version=''
+if [[ "${ci_workflow}" =~ ${ci_windows_version_regex} ]]; then
+	ci_windows_version="${match[1]}"
+fi
+readonly ci_windows_version
+if [[ "${ci_windows_version}" != "${readme_windows_version}" ]]; then
+	print_error 'ci.yaml tests %s as the minimum Swift Configuration version on Windows, not the one in README.md (%s)'\
+		"${ci_windows_version:-none}" "${readme_windows_version:-none}"
+	((exit_status |= 1))
+fi
 
 print_section '🕊​ SwiftFormat Options'
 # SwiftFormat reads an option without a value as an empty value (e.g., --wrap-closure-bodies as no function at all)
