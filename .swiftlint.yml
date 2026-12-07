@@ -91,6 +91,17 @@ custom_rules:
     regex: \b(?![A-Za-z0-9_]*[Cc]ontext\b)[a-z][A-Za-z0-9_]*\s*:\s*(?:ConfigKey\.)?Context\b
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: Name a `ConfigKey.Context` value `context` or `…Context`
+  set_name:
+    name: Set Name
+    # Matches each name that a `Set` type annotation or a `let` / `var` initialized from `Set` declares, but not each
+    # argument label of a call (e.g., `f(items: Set(…))`)
+    regex: |-
+      (?x)\b(?:
+        (?:let|var)\s+(?![A-Za-z0-9_]*Set\b)[a-z][A-Za-z0-9_]*\s*=\s*Set\b
+        |(?![A-Za-z0-9_]*Set\b)[a-z][A-Za-z0-9_]*\s*:\s*Set<
+      )
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: Suffix the name of a `Set`-typed value with `Set` (e.g., `nameSet`)
   one_line_closure_shorthand_arguments:
     name: 1-Line Closure Shorthand Arguments
     # Matches only the opening brace & the 1st argument, so that a closure holding a string is not exempt; exempts a
