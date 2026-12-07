@@ -146,6 +146,7 @@ if ! [[ -v 'received_flag[-V]' ]]; then
 		)"
 	} 3>&1
 	((exit_status |= ${?}))
+	readonly vale_warnings
 	if [[ -n "${vale_warnings}" ]]; then
 		print -r -- "${vale_warnings}" >&2
 		print_error 'Fix each Vale warning (e.g., run vale sync to install each grammar that .vale.ini lists)'
