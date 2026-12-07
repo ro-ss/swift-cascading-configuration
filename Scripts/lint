@@ -112,6 +112,22 @@ fi
 print_section '〽️ Markdown'
 markdownlint-cli2 -- "${markdown_files[@]/#/:}"
 ((exit_status |= ${?}))
+# Each SwiftFormat or SwiftLint directive in a Swift code block of a Markdown file, which shows readers a comment that
+# only this repo's tools need; passes no -- to awk, which macOS reads as a file
+sample_directives="$(
+	awk '
+		FNR == 1 { is_in_swift = 0 }
+		/^[[:space:]]*```/ { is_in_swift = !is_in_swift && /```swift[[:space:]]*$/; next }
+		is_in_swift && /\/\/[[:space:]]*(swiftformat|swiftlint):/ { print FILENAME ":" FNR ": " $0 }
+	' "${markdown_files[@]}"
+)"
+((exit_status |= ${?}))
+readonly sample_directives
+if [[ -n "${sample_directives}" ]]; then
+	print -r -- "${sample_directives}"
+	print_error 'Write each Swift sample in Markdown so that it needs no SwiftFormat or SwiftLint directive'
+	((exit_status |= 1))
+fi
 
 if ! [[ -v 'received_flag[-V]' ]]; then
 	print_section '📖 Vale'
