@@ -2,8 +2,8 @@
 
 ## Purpose & Scope
 
-Before changing a file, follow each rule file in `.claude/rules` whose `paths`
-front matter matches it.
+Before changing a file, follow each rule file in `.claude/rules` that has no
+`paths` front matter or whose `paths` front matter matches the file.
 
 Record a convention that a change settles in this file or in a rule file, in the
 same change, iff it helps AI work better enough to justify the context that it
@@ -14,8 +14,8 @@ When a change fixes a kind of problem that a tool can detect (e.g., via a Vale
 rule in `.vale/scc`, or a SwiftLint custom rule), add a check for it in the same
 change, so that `Scripts/check` catches each recurrence.
 
-Never make a change that [Rejected Changes](#rejected-changes) lists; record
-each rejected change there, with its reason.
+Never make a change that was [rejected](.claude/rules/rejected.md); record each
+rejected change there, with its reason.
 
 Before changing anything, check its history (e.g., `git log -S`), so that no
 change reverts an earlier one, unless the change says why the earlier one was
@@ -159,36 +159,3 @@ Refactoring should:
 Apply every rename throughout the repository (e.g., specs, code identifiers,
 comments, tests & docs), including to every name derived from the renamed one
 (e.g., renaming a type renames the identifiers named after it).
-
-## Rejected Changes
-
-Each item is a change that was rejected, with its reason.
-
-- Building the keys of a cascading lookup lazily, which needs more than a
-  `.lazy`, because the gain (skipping the keys after the 1st that finds a value)
-  does not yet justify the complexity
-- A Dependabot `cooldown`, because a maintainer can wait to merge a Dependabot
-  pull request instead
-- A check that each tool version that a `Brewfile` comment records matches the
-  installed version, because each records only the latest version known to work,
-  which a newer version need not break
-- A `timeout-minutes` for a workflow job, because a maintainer starts each rare
-  run & can cancel it
-- Dependabot updates of Swift packages, because nightly CI tests the newest
-  release within each version range & `outdated-dependencies.yaml` reports each
-  release outside it, while, without `Package.resolved`, Dependabot could only
-  propose raising a `from:`, which [Minimum Versions](#minimum-versions) forbids
-- Pinning a tool that nightly CI runs (e.g., a Homebrew formula, Swiftly, or a
-  Swift container's patch version) to an exact version, because running the
-  latest one reveals each breaking release promptly; only what Dependabot
-  updates (e.g., an action) is pinned
-- Installing Swiftly via Homebrew in CI, because the unversioned `swiftly.pkg`
-  is already the latest one, needs no build & needs no Homebrew on an x86_64
-  runner
-- Testing Swift 6.3 on fewer macOS runners, because dropping its 3 jobs that do
-  not run on `macos-26` would save only about 5 minutes per run
-- Rejecting a `passingCascadeContext()` wrapper of a `CascadingProvider` as an
-  upstream provider, as `CascadingProvider.Upstream` rejects a bare
-  `CascadingProvider`, because the DocC of `CascadingProvider` already says to
-  avoid an upstream provider that wraps one & no check can detect every other
-  kind of wrapper

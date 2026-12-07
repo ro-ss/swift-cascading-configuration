@@ -4,6 +4,6 @@
 #
 ---
 rules:
-  # CLAUDE.md "Rejected Changes" rejects a Dependabot cooldown
+  # .claude/rules/rejected.md rejects a Dependabot cooldown
   dependabot-cooldown:
     disable: true
