@@ -21,6 +21,31 @@ struct CascadingLookupTests {
 
 	@available(Configuration 1.0, *)
 	@Test
+	func `fetch value tries the keys of a synchronous lookup`() async throws {
+		let recorder = KeyRecordingProvider()
+		let result = try await CascadingProvider(providers: .init(recorder, baseScope: ["tool"]), .init(recorder))
+			.fetchValue(forKey: ["install", "limit"], type: .string)
+		#expect(result.value == nil)
+		#expect(result.encodedKey == "providers[0]: KeyRecordingProvider: tool.install.limit as tool.install.limit")
+		#expect(recorder.keys == ["tool.install.limit", "install.limit", "tool.limit", "limit"])
+	}
+
+	@available(Configuration 1.0, *)
+	@Test(.timeLimit(.minutes(1)))
+	func `watch value watches the keys of a synchronous lookup`() async throws {
+		let recorder = KeyRecordingProvider()
+		try await CascadingProvider(providers: .init(recorder, baseScope: ["tool"]), .init(recorder))
+			.watchValue(forKey: ["install", "limit"], type: .string) { updates in
+				var iterator = updates.makeAsyncIterator()
+				let result = try await iterator.next(isolation: #isolation)?.get()
+				#expect(result?.value == nil)
+				#expect(result?.encodedKey == "providers[0]: KeyRecordingProvider: tool.install.limit as tool.install.limit")
+			}
+		#expect(recorder.keys == ["tool.install.limit", "install.limit", "tool.limit", "limit"])
+	}
+
+	@available(Configuration 1.0, *)
+	@Test
 	func `base scope is prepended to empty key`() throws {
 		let scoped = KeyRecordingProvider()
 		let unscoped = KeyRecordingProvider()
