@@ -61,9 +61,12 @@ fi
 # branch lists now), so that a tag that it would reject (e.g., a reused local tag with a GPG signature) never becomes
 # public
 git fetch -q "${gh_repo_url}.git" "${default_branch}"
+# Reads the signers before creating the temporary file, so that a failed read leaves no temporary file
+allowed_signers="$(git show FETCH_HEAD:.github/allowed_signers)"
+readonly allowed_signers
 allowed_signers_file="$(mktemp)"
 readonly allowed_signers_file
-git show FETCH_HEAD:.github/allowed_signers >"${allowed_signers_file}"
+print -r -- "${allowed_signers}" >"${allowed_signers_file}"
 integer verify_status=0
 git -c "gpg.ssh.allowedSignersFile=${allowed_signers_file}" verify-tag -- "${version}" || verify_status=${?}
 trash "${allowed_signers_file}"
