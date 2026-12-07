@@ -56,5 +56,5 @@ face temporary or permanent repercussions, as determined by other moderators.
 ## Scope
 
 This Code of Conduct applies within all project spaces & wherever an individual,
-account, service, or other entity represents—or purports to represent—the
+account, service, or other entity represents (or purports to represent) the
 project or organization.
