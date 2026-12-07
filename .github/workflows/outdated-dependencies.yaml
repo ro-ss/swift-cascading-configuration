@@ -36,5 +36,6 @@ jobs:
         readonly outdated
         if [[ -n "${outdated}" ]]; then
           printf %s\\n "${outdated}"
+          printf $'::error::Dependencies above have stable releases outside their version ranges\n' >&2
           exit 1
         fi
