@@ -1,6 +1,7 @@
 ---
 paths:
   - .github/workflows/**
+  - Brewfile
   - Scripts/**
 ---
 
