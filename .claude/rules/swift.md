@@ -38,9 +38,10 @@ paths:
   `nameSet`) to distinguish it from an `Array` / other `Sequence`
 - Prefer `Self` to spelling out the enclosing type's own name
 - Reference a same-named top-level symbol from another module with
-  `Module::symbol` (not `Module.symbol`), but only when needed to disambiguate
-  it from an instance / extension member found via lookup in the current scope
-  (e.g., `Swift::max(...)`, not `Swift.max(...)`)
+  `Module.symbol` (e.g., `Swift.max(...)`) while the minimum Swift version is
+  below 6.3, which `Module::symbol` (e.g., `Swift::max(...)`) needs, else with
+  `Module::symbol`, but only when needed to disambiguate it from an instance /
+  extension member found via lookup in the current scope
 - Add a `// swiftlint:disable` / `// swiftformat:disable` comment only after
   `Scripts/lint` / a step of `Scripts/format` flags the line, using the exact
   rule name reported. Prefer, in descending order:
