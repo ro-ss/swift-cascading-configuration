@@ -155,8 +155,8 @@ cascade as a synchronous lookup. When an upstream provider throws an error for a
 key tried by the cascade, `CascadingProvider` propagates it instead of the
 result of any later provider or key. When the context of a key holds an invalid
 cascade context, `CascadingProvider` throws a
-`CascadingProvider.InvalidCascadeContextError` instead of querying any upstream
-provider.
+`CascadingProvider.InvalidCascadeContextError` (which watching the value of the
+key delivers as its only update) instead of querying any upstream provider.
 
 ## Installation
 

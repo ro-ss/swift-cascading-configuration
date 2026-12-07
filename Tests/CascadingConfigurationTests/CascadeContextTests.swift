@@ -156,7 +156,7 @@ struct CascadeContextTests {
 
 	@available(Configuration 1.0, *)
 	@Test(.timeLimit(.minutes(1)))
-	func `invalid cascade context throws from every kind of lookup`() async {
+	func `invalid cascade context fails every kind of lookup`() async throws {
 		let recorder = KeyRecordingProvider()
 		let provider = CascadingProvider(providers: .init(recorder))
 		let key = AbsoluteConfigKey(["pager"], context: ["cascadingConfiguration.baseScope.0": "git"])
@@ -166,8 +166,12 @@ struct CascadeContextTests {
 		#expect(throws: CascadingProvider.InvalidCascadeContextError.self) {
 			try provider.snapshot().value(forKey: key, type: .string)
 		}
-		await #expect(throws: CascadingProvider.InvalidCascadeContextError.self) {
-			try await provider.watchValue(forKey: key, type: .string) { _ in }
+		// Watching delivers the error as an update, instead of throwing it
+		try await provider.watchValue(forKey: key, type: .string) { updates in
+			var iterator = updates.makeAsyncIterator()
+			await #expect(throws: CascadingProvider.InvalidCascadeContextError.self) {
+				try await iterator.next(isolation: #isolation)?.get()
+			}
 		}
 		#expect(recorder.keys.isEmpty)
 	}

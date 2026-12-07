@@ -159,7 +159,8 @@ public import Configuration
 /// error for a key tried by the cascade, `CascadingProvider` propagates it
 /// instead of the result of any later provider or key. When the context of a
 /// key holds an invalid cascade context, `CascadingProvider` throws an
-/// ``InvalidCascadeContextError`` instead of querying any upstream provider.
+/// ``InvalidCascadeContextError`` (which watching the value of the key delivers
+/// as its only update) instead of querying any upstream provider.
 @available(Configuration 1.0, *)
 public struct CascadingProvider: Sendable {
 	/// The upstream providers, in precedence order.
@@ -221,7 +222,12 @@ extension CascadingProvider: ConfigProvider {
 			(_ updates: ConfigUpdatesAsyncSequence<Result<LookupResult, any Error>, Never>) async throws -> Return,
 	) async throws -> Return {
 		// Ordered like a synchronous lookup
-		let lookups = try cascadingLookups(forKey: key, upstreams: upstreams)
+		guard let lookups = try? cascadingLookups(forKey: key, upstreams: upstreams) else {
+			// Delivers the invalid cascade context error as the only update, which,
+			// as `ConfigProvider` requires, matches the result of a synchronous
+			// lookup
+			return try await watchValueFromValue(forKey: key, type: type, updatesHandler: updatesHandler)
+		}
 		let targets = lookups.map { lookup in
 			(provider: upstreams[lookup.upstreamIndex].provider, key: lookup.key)
 		}
