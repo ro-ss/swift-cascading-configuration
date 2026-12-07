@@ -345,6 +345,16 @@ for file in "${header_files[@]}"; do
 	fi
 done
 
+print_section '📛 File Extensions'
+# Each .yml file whose tool also reads .yaml, which CLAUDE.md "File Naming" prefers
+# shellcheck disable=SC2034
+readonly -a yml_only_files=(.github/ISSUE_TEMPLATE/config.yml .spi.yml .swiftlint.yml)
+readonly -a misnamed_yml_files=("${(@)${(@M)files:#*.yml}:|yml_only_files}")
+if ((${#misnamed_yml_files})); then
+	print_error 'Rename each of these to .yaml: %s' "${(j:, :)misnamed_yml_files}"
+	((exit_status |= 1))
+fi
+
 print_section '⚫ Comment Periods'
 # Each ordinary # comment after the header of a script or config file (whose description is written in sentences) ends
 # without a period, like each ordinary // comment, which SwiftLint checks
