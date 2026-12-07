@@ -94,11 +94,12 @@ custom_rules:
   set_name:
     name: Set Name
     # Matches each name that a `Set` type annotation or a `let` / `var` initialized from `Set` declares, but not each
-    # argument label of a call (e.g., `f(items: Set(…))`)
+    # argument label of a call (e.g., `f(items: Set(…))` or `f(items: Set<Int>())`); (?x) ignores a literal space, even
+    # in a character class, so \s matches the space of a type (e.g., `Set<[String: Int]>`)
     regex: |-
       (?x)\b(?:
         (?:let|var)\s+(?![A-Za-z0-9_]*Set\b)[a-z][A-Za-z0-9_]*\s*=\s*Set\b
-        |(?![A-Za-z0-9_]*Set\b)[a-z][A-Za-z0-9_]*\s*:\s*Set<
+        |(?![A-Za-z0-9_]*Set\b)[a-z][A-Za-z0-9_]*\s*:\s*Set<[\w.<>,\s\[\]:?]*>(?!\s*\()
       )
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: Suffix the name of a `Set`-typed value with `Set` (e.g., `nameSet`)
