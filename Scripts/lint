@@ -155,10 +155,7 @@ if ! [[ -v 'received_flag[-V]' ]]; then
 	# Lints the full-line comments of each other file whose comments start with #, whose format Vale cannot read, as
 	# Markdown (via the comments format of .vale.ini), blanking each other line, so that each line number stays right
 	# shellcheck disable=SC2206
-	readonly -a hash_comment_files=(
-		${(M)files:#(Scripts/*|.github/(CODEOWNERS|allowed_signers)|.editorconfig|.gitattributes)}
-		${(M)files:#(.gitignore|.swiftformat|.vale.ini|Brewfile)}
-	)
+	readonly -a hash_comment_files=(${(M)files:#(Scripts/*|${~hash_comment_file_pattern})})
 	for file in "${hash_comment_files[@]}"; do
 		file_lines=("${(@f)"$(<"${file}")"}")
 		comment_lines=()
@@ -339,7 +336,7 @@ readonly brewfile_url_regex="/(${(j:|:)brewfile_formulae})/v?([0-9][^/]*)/"
 # shellcheck disable=SC2206
 readonly -aU header_files=(
 	${(M)files:#(.github|.vale|Scripts)/*}
-	${(M)files:#(*.y(a|)ml|.editorconfig|.gitattributes|.gitignore|.swiftformat|.vale.ini|Brewfile)}
+	${(M)files:#(*.y(a|)ml|${~hash_comment_file_pattern})}
 )
 for file in "${header_files[@]}"; do
 	file_lines=("${(@f)"$(<"${file}")"}")

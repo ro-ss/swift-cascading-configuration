@@ -49,8 +49,8 @@ readonly swift_marker_regex='^((swiftlint|swiftformat|periphery|MARK|sourcery|SP
 readonly hash_comment_regex=$'^([ \t]*)(#) (.*)$'
 readonly hash_marker_regex='^(shellcheck [a-z]+=|yamllint (disable|enable)|editorconfig-checker-(disable|enable)|'\
 'yaml-language-server:|SPDX-License-Identifier:)'
-readonly hash_comment_file_regex='^(.*\.(bash|fish|ini|yaml|yml|zsh)|\.editorconfig|\.gitattributes|\.gitignore|'\
-'Brewfile|CODEOWNERS)$'
+# shellcheck disable=SC2034
+readonly hash_comment_layout_file_pattern="(*.(bash|fish|ini|yaml|yml|zsh)|${hash_comment_file_pattern})"
 readonly comment_list_regex='^( *([-*+]|[0-9]+\.)|TODO:|FIXME:) '
 readonly header_end_regex='^(//|#) swift-cascading-configuration$'
 readonly editorconfig_section_regex='^\[(.*)\]$'
@@ -485,7 +485,7 @@ for file in "${text_files[@]}"; do
 		layout_markdown "${file}"
 	elif [[ "${file}" == *.swift ]]; then
 		layout_comments "${file}" "${swift_comment_regex}" "${swift_marker_regex}"
-	elif [[ "${file:t}" =~ ${hash_comment_file_regex} || "${source_lines[1]}" == '#!'* ]]\
+	elif [[ -n "${(M)file:#${~hash_comment_layout_file_pattern}}" || "${source_lines[1]}" == '#!'* ]]\
 	&& [[ "${max_line_length}" =~ ${integer_regex} ]]; then
 		limit="${max_line_length}"
 		layout_comments "${file}" "${hash_comment_regex}" "${hash_marker_regex}"

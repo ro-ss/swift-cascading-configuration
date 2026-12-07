@@ -123,6 +123,12 @@ project_files() {
 	print -rn -- "${(pj:\0:)${(@)files:#(Sources|Tests)/*/Vendored/*}}"
 }
 
+# Each file, as a zsh pattern matching its path relative to the repo, whose comments start with #, other than a script &
+# a YAML file
+# shellcheck disable=SC2034
+readonly hash_comment_file_pattern='(.github/(CODEOWNERS|allowed_signers)|.editorconfig|.gitattributes|.gitignore|'\
+'.swiftformat|.vale.ini|Brewfile)'
+
 swiftformat_standard() {
 	swiftformat --config .swiftformat --relative-paths --color always "${@}"
 }
