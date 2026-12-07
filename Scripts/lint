@@ -374,6 +374,36 @@ if ((${#misnamed_yml_files})); then
 	((exit_status |= 1))
 fi
 
+print_section '📦 Vendored Files'
+# Each vendored file that NOTICE.md does not list or that has no Vendored copy comment, per CLAUDE.md "Code From Other
+# Projects"
+# shellcheck disable=SC1036,SC2206
+vendored_files=(${^${(0)"$(
+	git ls-files -z --cached --others --exclude-standard --deduplicate -- 'Sources/*/Vendored/*' 'Tests/*/Vendored/*'
+)"}}(N.))
+readonly -a vendored_files
+notice_lines=("${(@f)"$(<NOTICE.md)"}")
+readonly -a notice_lines
+for file in "${vendored_files[@]}"; do
+	if ! ((${notice_lines[(I)*\`${(b)file}\`*]})); then
+		print_error 'NOTICE.md does not list %s' "${file}"
+		((exit_status |= 1))
+	fi
+	if ! grep -q 'Vendored copy' -- "${file}"; then
+		print_error '%s has no Vendored copy comment' "${file}"
+		((exit_status |= 1))
+	fi
+done
+# Each vendored file that NOTICE.md lists, but that does not exist
+# shellcheck disable=SC2016
+readonly notice_vendored_file_regex='`((Sources|Tests)/[^/`]+/Vendored/[^`]+)`'
+for line in "${notice_lines[@]}"; do
+	if [[ "${line}" =~ ${notice_vendored_file_regex} ]] && ! ((${vendored_files[(Ie)${match[1]}]})); then
+		print_error 'NOTICE.md lists %s, which is not a vendored file' "${match[1]}"
+		((exit_status |= 1))
+	fi
+done
+
 print_section '⚫ Comment Periods'
 # Each ordinary # comment after the header of a script or config file (whose description is written in sentences) ends
 # without a period, like each ordinary // comment, which SwiftLint checks
