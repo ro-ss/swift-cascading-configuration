@@ -381,6 +381,24 @@ if git grep --untracked -nE '^[[:space:]]+ref: [0-9a-f]{40}\b' -- .github/workfl
 	print_error 'Reference the code of another repository via a uses: that Dependabot updates, not a pinned checkout'
 	((exit_status |= 1))
 fi
+# Each exit 1 in a workflow's run that no error annotation (e.g., printf $'::error::…') precedes since the start of its
+# if / else branch, without which the run's summary does not say why the step failed; passes no -- to awk, which macOS
+# reads as a file
+unannotated_exits="$(
+	awk '
+		FNR == 1 { has_error = 0 }
+		/(^|[[:space:]])then$/ || /^[[:space:]]*(else|fi)$/ { has_error = 0 }
+		/::error[[:space:]:]/ { has_error = 1 }
+		/^[[:space:]]*exit 1$/ && !has_error { print FILENAME ":" FNR ": " $0 }
+	' "${(@M)files:#.github/workflows/[^/]##.(yaml|yml)}"
+)"
+((exit_status |= ${?}))
+readonly unannotated_exits
+if [[ -n "${unannotated_exits}" ]]; then
+	print -r -- "${unannotated_exits}"
+	print_error 'Print an error annotation (e.g., ::error::…) before each exit 1 in a workflow'
+	((exit_status |= 1))
+fi
 
 print_section '🕊​ SwiftFormat Options'
 # SwiftFormat reads an option without a value as an empty value (e.g., --wrap-closure-bodies as no function at all)
