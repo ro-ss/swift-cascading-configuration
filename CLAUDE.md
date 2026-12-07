@@ -118,10 +118,10 @@ an extension to a conventionally extensionless name (e.g., `LICENSE`,
     restrictive subordinate clause with such a comma iff a conjunct that follows
     it, but is not part of it, could otherwise be misread as part of it (e.g.,
     `applies to a provider whose scope is empty, and only if …`)
-  - **Quotes**: The quotation marks of a quote that ends a sentence (iff the
+  - **Quotes:** The quotation marks of a quote that ends a sentence (iff the
     whole sentence is not a quote) do not enclose the sentence's terminal
     punctuation mark
-  - **Iff**: Use `iff` as `if & only if`
+  - **Iff:** Use `iff` as `if & only if`
   - **Contractions:** Never use contractions (e.g., write `it is`, not `it's`),
     not even in test data
   - **Numbers:** Write numbers as digits (e.g., `at most 1`, `2nd`), except the

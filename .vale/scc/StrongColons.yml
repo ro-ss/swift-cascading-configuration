@@ -1,0 +1,13 @@
+#
+# .vale/scc/StrongColons.yml
+# swift-cascading-configuration
+#
+---
+extends: existence
+message: Put the colon that follows a strong label inside the strong text (e.g., '**Commas:**')
+level: error
+scope: raw
+nonword: true
+tokens:
+# Except in a code span, which raw text includes
+- '(?<!`)\*\*[^*\n]+\*\*:'
