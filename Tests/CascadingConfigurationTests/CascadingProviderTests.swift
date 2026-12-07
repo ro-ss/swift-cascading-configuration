@@ -496,8 +496,8 @@ struct CascadingProviderTests {
 		)
 
 		// The compat test expects no value for keys like "absent.string", which a
-		// cascade would find at "string", so give every key a cascade floor that
-		// prevents cascading
+		// cascade would find at "string", so give the upstream provider a cascade
+		// floor that prevents cascading
 		try await ProviderCompatTest(provider: CascadingProvider(providers: .init(upstream, cascadeFloor: .noCascading)))
 			.runTest()
 	}
