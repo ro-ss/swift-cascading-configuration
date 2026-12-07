@@ -155,7 +155,8 @@ if ! [[ -v 'received_flag[-V]' ]]; then
 	# Markdown (via the comments format of .vale.ini), blanking each other line, so that each line number stays right
 	# shellcheck disable=SC2206
 	readonly -a hash_comment_files=(
-		${(M)files:#(Scripts/*|.github/CODEOWNERS|.editorconfig|.gitattributes|.gitignore|.swiftformat|.vale.ini|Brewfile)}
+		${(M)files:#(Scripts/*|.github/(CODEOWNERS|allowed_signers)|.editorconfig|.gitattributes)}
+		${(M)files:#(.gitignore|.swiftformat|.vale.ini|Brewfile)}
 	)
 	for file in "${hash_comment_files[@]}"; do
 		file_lines=("${(@f)"$(<"${file}")"}")
